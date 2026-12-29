@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>floatboat: float aligned boats without rails</title>
+<meta name="description" content="Finds the slime and ice floor that stops a pushed boat at any position you ask for, and builds the schematic.">
+<meta property="og:title" content="floatboat: float aligned boats without rails">
+<meta property="og:description" content="Finds the slime and ice floor that stops a pushed boat at any position you ask for, and builds the schematic.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="js/theme.js"></script>
+<script src="js/ui.js" defer></script>
+<script src="js/physics.js" defer></script>
+<script src="js/floor.js" defer></script>
+<script src="js/plans.js" defer></script>
+<script src="js/scene.js" defer></script>
+<script src="js/shapes.js" defer></script>
+<script src="js/player.js" defer></script>
+<script src="js/home.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="wrap bar">
+<a class="wordmark" href="index.html" aria-label="floatboat, home"><svg viewBox="0 0 20 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 3h3v2h12V3h3v4h-1v2h-1v1h-1v1H4v-1H3V9H2V7H1z" fill="var(--hull)"/><path d="M4 5h12v2H4z" fill="var(--hull-in)"/><path d="M0 12h20v3H0z" fill="var(--c-B)"/><path d="M6 12h4v3H6z" fill="var(--c-I)"/><path d="M14 12h3v3h-3z" fill="var(--c-L)"/></svg><span>float<b>boat</b></span></a>
+<nav aria-label="Pages"><a href="finder.html">Finder</a><a href="builds.html">Tested builds</a><a href="checker.html">Checker</a><a href="rules.html">Rules</a></nav>
+<button class="btn icon plain theme" type="button" data-theme-toggle aria-label="Switch colours"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+</div></header>
+<main>
+<section class="hero">
+<div class="gl" id="stage"></div>
+<div class="live" id="live"><div class="k" id="axis">Boat X</div><div class="n" id="now">0</div><svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><line id="goal" x1="0" x2="340" stroke="var(--line-2)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/><path id="trace" fill="none" stroke="var(--brand-text)" stroke-width="2" vector-effect="non-scaling-stroke"/><circle id="head" r="3.5" fill="var(--boat)"/></svg><div class="tally" id="tally"></div><div class="tally" id="sum"></div></div>
+<div class="chip"><span id="code"></span><a id="open" href="finder.html">Open in finder →</a></div>
+<div class="plate"><h1>float<b>boat</b></h1><p>One push over slime and ice stops a boat at the exact position you need. No rails.</p><a class="btn main" href="finder.html">Open the finder</a>
+<dl class="credits"><div><dt>Based on</dt><dd><a href="https://obsidivision.github.io/Minecart/index.html">floatcart</a> by 07km</dd></div><div><dt>Made by</dt><dd>xDeush</dd></div><div><dt>Version</dt><dd>Java 26.2</dd></div></dl></div>
+</section>
+<nav class="wrap index" aria-label="Contents">
+<a href="finder.html"><span class="no">01</span><span><h2>Finder</h2><p>Type a position or a block. Get the floor, the 3D view and the schematic.</p></span></a>
+<a href="builds.html"><span class="no">02</span><span><h2>Tested builds</h2><p>Seven ready builds, played tick by tick, with what the game measured.</p></span></a>
+<a href="checker.html"><span class="no">03</span><span><h2>Checker</h2><p>Paste a boat's position and see which edges are aligned.</p></span></a>
+<a href="rules.html"><span class="no">04</span><span><h2>Rules</h2><p>What the game does to a pushed boat, and how each rule was checked.</p></span></a>
+</nav>
+</main>
+<footer><div class="wrap">
+<p>Made by xDeush. Based on <a href="https://obsidivision.github.io/Minecart/index.html">floatcart</a> by 07km, which does this with rails and minecarts.</p>
+<p><a href="https://github.com/obsidivision/Minecart">floatcart on GitHub</a></p>
+<p class="legal">Java Edition 26.2. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</div></footer>
+</body>
+</html>

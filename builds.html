@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tested builds | floatboat</title>
+<meta name="description" content="Seven ready builds that float align a boat, played tick by tick in 3D, with what the game measured.">
+<meta property="og:title" content="Tested builds | floatboat">
+<meta property="og:description" content="Seven ready builds that float align a boat, played tick by tick in 3D, with what the game measured.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="js/theme.js"></script>
+<script src="js/ui.js" defer></script>
+<script src="js/physics.js" defer></script>
+<script src="js/floor.js" defer></script>
+<script src="js/plans.js" defer></script>
+<script src="js/schematic.js" defer></script>
+<script src="js/results.js" defer></script>
+<script src="js/scene.js" defer></script>
+<script src="js/shapes.js" defer></script>
+<script src="js/player.js" defer></script>
+<script src="js/detail.js" defer></script>
+<script src="js/builds.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="wrap bar">
+<a class="wordmark" href="index.html" aria-label="floatboat, home"><svg viewBox="0 0 20 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 3h3v2h12V3h3v4h-1v2h-1v1h-1v1H4v-1H3V9H2V7H1z" fill="var(--hull)"/><path d="M4 5h12v2H4z" fill="var(--hull-in)"/><path d="M0 12h20v3H0z" fill="var(--c-B)"/><path d="M6 12h4v3H6z" fill="var(--c-I)"/><path d="M14 12h3v3h-3z" fill="var(--c-L)"/></svg><span>float<b>boat</b></span></a>
+<nav aria-label="Pages"><a href="finder.html">Finder</a><a href="builds.html" aria-current=page>Tested builds</a><a href="checker.html">Checker</a><a href="rules.html">Rules</a></nav>
+<button class="btn icon plain theme" type="button" data-theme-toggle aria-label="Switch colours"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+</div></header>
+<main>
+<div class="studio">
+<section class="stage" aria-label="The build in 3D"><div class="over"><span class="lab" id="now-l">Boat X</span><span class="big" id="now"></span><span class="hint" id="phase"></span></div><div class="gl" id="stage"></div><div id="bar"></div></section>
+<aside>
+<div><h1>Tested builds</h1><p class="hint">Each one ran in Java 26.2 and stopped where the site said. All but the flying machine work at any coordinates.</p></div>
+<div class="picks" id="list" role="radiogroup" aria-label="Build"></div>
+<div class="f"><span class="lab">Boat stands on this side of the block</span><div class="seg" role="radiogroup" aria-label="Side"><label><input type="radio" name="side" value="north"><span>North</span></label><label><input type="radio" name="side" value="south"><span>South</span></label><label><input type="radio" name="side" value="west"><span>West</span></label><label><input type="radio" name="side" value="east"><span>East</span></label></div></div>
+<div class="get"><a class="btn main" id="open" href="finder.html">Use it at my coordinates</a><button class="btn" id="reset" type="button">Reset view</button></div>
+<h2 id="name"></h2>
+<div class="why" id="why"></div>
+<div id="meter"></div>
+<dl class="rows" id="facts"></dl>
+<p class="hint" id="tested"></p>
+<details class="more"><summary>Blocks by layer</summary><div id="layers"></div></details>
+<div class="get" id="get"></div>
+<p class="hint" style="margin-top:22px">Based on <a href="https://github.com/obsidivision/Minecart">floatcart</a> by 07km.</p></aside></div>
+</main>
+</body>
+</html>

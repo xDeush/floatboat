@@ -1,0 +1,9 @@
+{
+  "name": "floatboat",
+  "private": true,
+  "description": "Finds slime and ice floors that leave a Minecraft boat float aligned",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx --yes http-server -c-1 ."
+  }
+}

@@ -1,0 +1,1 @@
+(function () { var t; try { t = localStorage.getItem("floatboat-theme"); } catch (e) { } document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); })();

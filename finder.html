@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finder | floatboat</title>
+<meta name="description" content="Type a position or a block. Get the slime and ice floor that stops a boat there, in 3D and as a schematic.">
+<meta property="og:title" content="Finder | floatboat">
+<meta property="og:description" content="Type a position or a block. Get the slime and ice floor that stops a boat there, in 3D and as a schematic.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="js/theme.js"></script>
+<script src="js/ui.js" defer></script>
+<script src="js/physics.js" defer></script>
+<script src="js/floor.js" defer></script>
+<script src="js/plans.js" defer></script>
+<script src="js/schematic.js" defer></script>
+<script src="js/engine.js" defer></script>
+<script src="js/scene.js" defer></script>
+<script src="js/shapes.js" defer></script>
+<script src="js/player.js" defer></script>
+<script src="js/detail.js" defer></script>
+<script src="js/finder.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="wrap bar">
+<a class="wordmark" href="index.html" aria-label="floatboat, home"><svg viewBox="0 0 20 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 3h3v2h12V3h3v4h-1v2h-1v1h-1v1H4v-1H3V9H2V7H1z" fill="var(--hull)"/><path d="M4 5h12v2H4z" fill="var(--hull-in)"/><path d="M0 12h20v3H0z" fill="var(--c-B)"/><path d="M6 12h4v3H6z" fill="var(--c-I)"/><path d="M14 12h3v3h-3z" fill="var(--c-L)"/></svg><span>float<b>boat</b></span></a>
+<nav aria-label="Pages"><a href="finder.html" aria-current=page>Finder</a><a href="builds.html">Tested builds</a><a href="checker.html">Checker</a><a href="rules.html">Rules</a></nav>
+<button class="btn icon plain theme" type="button" data-theme-toggle aria-label="Switch colours"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+</div></header>
+<main>
+<div class="wrap"><header class="page"><h1>Finder</h1><p class="sub">Say where the boat has to stop. You get the build that puts it there.</p></header>
+<div class="tool">
+<form class="panel settings" id="settings" novalidate><div class="body">
+<div class="f"><span class="lab">Push</span><div class="seg" role="radiogroup" aria-label="Push"><label><input type="radio" name="mode" value="floor" checked><span>Boat only</span></label><label><input type="radio" name="mode" value="cart"><span>Boat in a cart</span></label></div><p class="hint" id="cart-h" hidden></p></div>
+<div class="f"><span class="lab">Boat has to stop</span><div class="seg" role="radiogroup" aria-label="Target"><label><input type="radio" name="aim" value="wall" checked><span>Against a block</span></label><label><input type="radio" name="aim" value="exact"><span>At a position</span></label></div></div>
+<div class="f" id="aim-wall"><div class="f"><span class="lab">The block</span><div class="xyz"><label>X<input type="text" id="wx" inputmode="numeric" autocomplete="off"></label><label>Y<input type="text" id="wy" inputmode="numeric" autocomplete="off"></label><label>Z<input type="text" id="wz" inputmode="numeric" autocomplete="off"></label></div></div>
+<div class="f" style="margin-top:12px"><span class="lab">Boat stands on its side</span><div class="seg" role="radiogroup" aria-label="Side"><label><input type="radio" name="side" value="north" checked><span>North</span></label><label><input type="radio" name="side" value="south"><span>South</span></label><label><input type="radio" name="side" value="west"><span>West</span></label><label><input type="radio" name="side" value="east"><span>East</span></label></div></div></div>
+<div class="f" id="aim-exact" hidden><div class="f"><span class="lab">Axis</span><div class="seg" role="radiogroup" aria-label="Axis"><label><input type="radio" name="axis" value="x" checked><span>X, east and west</span></label><label><input type="radio" name="axis" value="z"><span>Z, north and south</span></label></div></div>
+<div class="f" style="margin-top:12px"><label for="value" id="value-l">Boat X</label><input type="text" id="value" inputmode="decimal" autocomplete="off" aria-describedby="value-h"><p class="hint" id="value-h">Any number, with as many decimals as you like.</p></div>
+<div class="two" style="margin-top:12px"><label><span id="lane-l">Z of the middle row</span><input type="text" id="lane" inputmode="numeric" autocomplete="off"></label><label>Y the boat stands on<input type="text" id="fy" inputmode="numeric" autocomplete="off"></label></div></div>
+<p class="err" id="error" hidden>Fill the marked fields with numbers between −30,000,000 and 30,000,000.</p>
+<div id="floor-only" class="f" style="gap:16px"><div class="f"><span class="lab">Longest floor, in columns</span><div class="seg" role="radiogroup" aria-label="Longest floor"><label><input type="radio" name="cols" value="5" checked><span>5</span></label><label><input type="radio" name="cols" value="6"><span>6</span></label><label><input type="radio" name="cols" value="7"><span>7</span></label><label><input type="radio" name="cols" value="8"><span>8</span></label></div><p class="hint" id="cols-h"></p></div>
+<details class="more"><summary>Blocks and push direction</summary><div><div class="f"><label class="tick"><input type="checkbox" name="use" value="4" checked><span class="sw" style="--c:var(--c-L)"></span>Slime</label><label class="tick"><input type="checkbox" name="use" value="2" checked><span class="sw" style="--c:var(--c-I)"></span>Packed ice</label><label class="tick"><input type="checkbox" name="use" value="3" checked><span class="sw" style="--c:var(--c-B)"></span>Blue ice</label><label class="tick"><input type="checkbox" name="use" value="0" checked><span class="sw hole" style="--c:none"></span>Empty cells</label><label class="tick"><input type="checkbox" name="use" value="5" checked><span class="sw" style="--c:#e8eef4"></span>Cobweb</label><label class="tick"><input type="checkbox" name="use" value="6" checked><span class="sw" style="--c:#f3f7fb"></span>Powder snow</label></div><div class="f"><span class="lab">Pushed to the</span><div class="seg" role="radiogroup" aria-label="Push direction"><label><input type="radio" name="push" value="any" checked><span>Either</span></label><label><input type="radio" name="push" value="east"><span>East</span></label><label><input type="radio" name="push" value="west"><span>West</span></label></div></div></div></details></div>
+</div><div class="go" id="go"><button class="btn main" id="find" type="submit">Find floors</button></div></form>
+<section class="console" aria-label="Results">
+<form class="panel checkbar" id="checkbar" novalidate><label class="code">Check a floor<input type="text" id="code" placeholder=".S. SIS SSS" autocomplete="off" spellcheck="false"></label><label>Pushed<select id="cdir"></select></label><label>First block<input type="text" id="first" inputmode="numeric" placeholder="fit" autocomplete="off"></label><button class="btn" type="submit">Run it</button><p class="err" id="cerr" hidden></p></form>
+<div class="panel progress" id="progress" hidden><div class="track" style="margin-top:9px"><i id="fill"></i><svg id="boat" viewBox="0 0 20 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 3h3v2h12V3h3v4h-1v2h-1v1h-1v1H4v-1H3V9H2V7H1z" fill="var(--hull)"/><path d="M4 5h12v2H4z" fill="var(--hull-in)"/></svg></div><p class="mono hint" id="ptext"></p><p id="best" aria-live="off"></p></div>
+<div class="panel" style="overflow:hidden"><table class="res" id="table" hidden><thead><tr><th class="opt">#</th><th>Build</th><th class="opt">Pushed</th><th>Boat stops at</th><th id="off">Past the line</th><th class="opt"></th><th class="opt num">Slides</th><th></th></tr></thead><tbody id="rows"></tbody></table><p class="empty" id="empty">Press Find floors to search.</p></div>
+</section></div></div>
+<dl class="wrap notes">
+<div><dt>What aligned means</dt><dd>The boat's edge is over the block line by less than 0.0000001. It is not stuck in the block, but pistons moving the block still catch it. <a href="rules.html">All rules</a></dd></div>
+<div><dt>Reading a floor</dt><dd>Every column of three squares is one step away from the piston. Grey is any ordinary full block, light blue packed ice, dark blue blue ice, green slime. Outlined squares stay empty.</dd></div>
+<div><dt>Where you put the boat</dt><dd>Anywhere in front of the slime block, up to half a block away. The first push cancels the difference, so the floor alone decides where it stops.</dd></div>
+</dl>
+</main>
+<footer><div class="wrap">
+<p>Made by xDeush. Based on <a href="https://obsidivision.github.io/Minecart/index.html">floatcart</a> by 07km, which does this with rails and minecarts.</p>
+<p><a href="https://github.com/obsidivision/Minecart">floatcart on GitHub</a></p>
+<p class="legal">Java Edition 26.2. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</div></footer>
+</body>
+</html>

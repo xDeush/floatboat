@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checker | floatboat</title>
+<meta name="description" content="Paste the position of a boat. See how far every edge is past a block line and where a second boat would stop against it.">
+<meta property="og:title" content="Checker | floatboat">
+<meta property="og:description" content="Paste the position of a boat. See how far every edge is past a block line and where a second boat would stop against it.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="js/theme.js"></script>
+<script src="js/ui.js" defer></script>
+<script src="js/physics.js" defer></script>
+<script src="js/floor.js" defer></script>
+<script src="js/plans.js" defer></script>
+<script src="js/schematic.js" defer></script>
+<script src="js/shapes.js" defer></script>
+<script src="js/detail.js" defer></script>
+<script src="js/checker.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="wrap bar">
+<a class="wordmark" href="index.html" aria-label="floatboat, home"><svg viewBox="0 0 20 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 3h3v2h12V3h3v4h-1v2h-1v1h-1v1H4v-1H3V9H2V7H1z" fill="var(--hull)"/><path d="M4 5h12v2H4z" fill="var(--hull-in)"/><path d="M0 12h20v3H0z" fill="var(--c-B)"/><path d="M6 12h4v3H6z" fill="var(--c-I)"/><path d="M14 12h3v3h-3z" fill="var(--c-L)"/></svg><span>float<b>boat</b></span></a>
+<nav aria-label="Pages"><a href="finder.html">Finder</a><a href="builds.html">Tested builds</a><a href="checker.html" aria-current=page>Checker</a><a href="rules.html">Rules</a></nav>
+<button class="btn icon plain theme" type="button" data-theme-toggle aria-label="Switch colours"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+</div></header>
+<main>
+<div class="wrap"><header class="page"><h1>Checker</h1><p class="sub">Paste where a boat is. You see which edges are aligned and where a second boat stops when you push it against this one.</p></header>
+<div class="check">
+<div style="display:grid;gap:16px"><section class="panel"><div class="f"><label for="paste">Boat position</label><input type="text" id="paste" autocomplete="off" spellcheck="false" aria-describedby="paste-h"><p class="hint" id="paste-h">One number, or the whole answer to this command:</p><div id="cmd"></div><p class="err" id="perr" hidden>There is no number in this. Paste something like [120.5d, 64.0d, 40.68750001d].</p></div>
+<div class="get" id="samples"></div>
+<p id="answer" aria-live="polite"></p><p id="helps" class="muted" hidden></p><div class="edges" id="edges"></div>
+<p><a class="btn" id="find" href="finder.html">Find a floor that stops here</a></p></section>
+<section class="panel"><h2>A second boat against it</h2><table class="partners"><thead><tr><th>From the</th><th>Stops at</th><th></th></tr></thead><tbody id="partners"></tbody></table></section></div>
+<div style="display:grid;gap:16px"><section class="panel"><h2 id="edge-name"></h2><div id="meter"></div><p class="muted" id="edge-word"></p><div id="top"></div></section>
+</div></div></div>
+</main>
+<footer><div class="wrap">
+<p>Made by xDeush. Based on <a href="https://obsidivision.github.io/Minecart/index.html">floatcart</a> by 07km, which does this with rails and minecarts.</p>
+<p><a href="https://github.com/obsidivision/Minecart">floatcart on GitHub</a></p>
+<p class="legal">Java Edition 26.2. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</div></footer>
+</body>
+</html>
