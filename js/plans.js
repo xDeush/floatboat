@@ -13,9 +13,9 @@
     south: { front: "..S III .SS LSL SS. SSS", rear: "I.I SSI III ISS SSS SSS" },
     north: { front: "S.S SIL SI. LBS .SS SSS", rear: "I.I SSI III SSI SSS SSS" }
   };
-  const FLOOR_BLOCK = { S: "smooth_stone", I: "packed_ice", B: "blue_ice", L: "slime_block" };
+  const FLOOR_BLOCK = { S: "light_gray_concrete", I: "packed_ice", B: "blue_ice", L: "slime_block" };
   const NAMES = {
-    smooth_stone: "Smooth stone", packed_ice: "Packed ice", blue_ice: "Blue ice", slime_block: "Slime block",
+    light_gray_concrete: "Light gray concrete", packed_ice: "Packed ice", blue_ice: "Blue ice", slime_block: "Slime block",
     sticky_piston: "Sticky piston", furnace: "Furnace", stone_button: "Stone button", rail: "Rail",
     dried_ghast: "Dried ghast", oak_trapdoor: "Oak trapdoor", cobweb: "Cobweb", powder_snow: "Powder snow", glass_pane: "Glass pane", iron_chain: "Iron chain",
     oak_fence: "Oak fence", cobblestone_wall: "Cobblestone wall", honey_block: "Honey block",
@@ -70,7 +70,7 @@
     const cols = typeof o.cols === "string" ? F.parse(o.cols) : o.cols;
     const stop = o.stop || (typeof o.cols === "string" ? F.parseStop(o.cols) : null);
     const f = frame(o.dir, o.col0, o.lane, o.y), b = builder(f);
-    const plain = o.plain || "smooth_stone";
+    const plain = o.plain || "light_gray_concrete";
     const n = cols.length;
     for (let u = -1; u < n; u++) for (let w = -1; w <= 1; w++) b.put(u, 0, w, "air");
     cols.forEach((c, u) => c.forEach((q, r) => {
@@ -82,7 +82,7 @@
     if (stop) b.put(stop.at, 0, 0, stop.kind === "web" ? "cobweb" : "powder_snow", null, "stop");
     b.put(-1, 0, 0, "slime_block", null, "head");
     b.put(-2, 0, 0, "sticky_piston", { facing: f.dir, extended: "false" }, "piston");
-    b.put(-3, 0, 0, "smooth_stone");
+    b.put(-3, 0, 0, "light_gray_concrete");
     b.put(-3, 1, 0, "stone_button", { face: "floor", facing: f.dir, powered: "false" }, "button");
     const r = F.run(cols, o.dir, f.base, o.lane, { rear: 0.25, stop });
     const plan = {
@@ -106,11 +106,11 @@
       13: { facing: f.back, hydration: "0", waterlogged: "false" },
       15: {}
     }[px];
-    for (let u = -3; u <= 2; u++) for (let w = -1; w <= 1; w++) b.put(u, -1, w, px === 15 && w === 0 && u === -1 ? "air" : px === 15 && w === 0 && u === 0 ? "slime_block" : "smooth_stone");
+    for (let u = -3; u <= 2; u++) for (let w = -1; w <= 1; w++) b.put(u, -1, w, px === 15 && w === 0 && u === -1 ? "air" : px === 15 && w === 0 && u === 0 ? "slime_block" : "light_gray_concrete");
     for (let u = -1; u <= 1; u++) for (let w = -1; w <= 1; w++) b.put(u, 0, w, "air");
     b.put(-1, 0, 0, head.id, props, "head");
     b.put(-2, 0, 0, "sticky_piston", { facing: f.dir, extended: "false" }, "piston");
-    b.put(-3, 0, 0, "smooth_stone");
+    b.put(-3, 0, 0, "light_gray_concrete");
     b.put(-3, 1, 0, "stone_button", { face: "floor", facing: f.dir, powered: "false" }, "button");
     b.put(0, 0, 0, "rail", { shape: f.x ? "north_south" : "east_west", waterlogged: "false" }, "rail");
     const face = f.sg > 0 ? px / 16 : 1 - px / 16;
@@ -130,8 +130,8 @@
 
   function honeyPlan(o) {
     const f = frame(o.dir, o.cell, o.lane, o.y), b = builder(f);
-    for (let u = -7; u <= -1; u++) for (let w = -1; w <= 1; w++) b.put(u, -1, w, w === 0 && u === -4 ? "air" : w === 0 && u === -3 ? "slime_block" : "smooth_stone");
-    for (let w = -5; w <= -2; w++) b.put(-6, -1, w, "smooth_stone");
+    for (let u = -7; u <= -1; u++) for (let w = -1; w <= 1; w++) b.put(u, -1, w, w === 0 && u === -4 ? "air" : w === 0 && u === -3 ? "slime_block" : "light_gray_concrete");
+    for (let w = -5; w <= -2; w++) b.put(-6, -1, w, "light_gray_concrete");
     for (let u = -4; u <= -2; u++) for (let w = -1; w <= 1; w++) b.put(u, 0, w, "air");
     b.put(-4, 0, 0, "honey_block", null, "head");
     b.put(-5, 0, 0, "sticky_piston", { facing: f.dir, extended: "false" }, "piston");
@@ -150,7 +150,7 @@
 
   function machinePlan(o) {
     const f = frame(o.dir, o.cell, o.lane, o.y), b = builder(f), d = f.dir, k = f.back, r = f.right, l = f.left;
-    const st = "smooth_stone";
+    const st = "light_gray_concrete";
     for (let u = -2; u < 5; u++) for (const w of [-4, -3, -2]) b.put(u, -1, w, st);
     for (const u of [-2, -1]) for (let w = -1; w <= 2; w++) b.put(u, -1, w, st);
     for (let u = 2; u <= 30; u++) for (let w = -1; w <= 1; w++) b.put(u, -1, w, "mud");

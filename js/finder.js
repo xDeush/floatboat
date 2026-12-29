@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function check() {
     const code = $("code").value.trim().toUpperCase().replace(/WEB@/g, "web@").replace(/SNOW@/g, "snow@"), first = $("first").value.trim() === "" ? null : Math.floor(U.num($("first").value)), say = t => { $("cerr").hidden = !t; $("cerr").textContent = t || ""; $("code").setAttribute("aria-invalid", t ? "true" : "false"); };
-    if (!read()) return; if (!/^[.SIBL]{3}( +[.SIBL]{3}){1,11}( +(web|snow)@\d+)?$/.test(code)) return say("Write each column as three letters: S stone, I packed ice, B blue ice, L slime, . empty. For example: .S. SIS SSS");
+    if (!read()) return; if (!/^[.SIBL]{3}( +[.SIBL]{3}){1,11}( +(web|snow)@\d+)?$/.test(code)) return say("Write each column as three letters: S solid block, I packed ice, B blue ice, L slime, . empty. For example: .S. SIS SSS");
     if (F.parse(code).some(c => !c.some(q => q))) return say("Every column needs at least one block."); if (first !== null && !isFinite(first)) return say("The first block has to be a whole number, or empty.");
     if (S.mode !== "floor") { S.mode = "floor"; fill(); refresh(); } say(custom(code, $("cdir").value, first));
   }

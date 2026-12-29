@@ -1,34 +1,34 @@
 (function (root) {
   "use strict";
   const HALF = 0.6875, { clamp, ease } = root.Ease, P = root.Physics, L = root.Plans;
-  const TIP = { smooth_stone: "Any ordinary full block works.", packed_ice: "Friction 0.98.", blue_ice: "Friction 0.989.", slime_block: "Friction 0.8 under the boat.", cobweb: "Stops the boat one tick after it touches.", powder_snow: "Stops the boat one tick after it touches.", rail: "Break it before the push." };
+  const TIP = { light_gray_concrete: "Any ordinary full block works.", packed_ice: "Friction 0.98.", blue_ice: "Friction 0.989.", slime_block: "Friction 0.8 under the boat.", cobweb: "Stops the boat one tick after it touches.", powder_snow: "Stops the boat one tick after it touches.", rail: "Break it before the push." };
   const sample = (a, p) => { if (p <= 0) return a[0]; const i = Math.floor(p); return i >= a.length - 1 ? a[a.length - 1] : a[i] + (a[i + 1] - a[i]) * (p - i); };
-  const hold = p => p < 20 ? clamp(p / 2, 0, 1) : clamp(1 - (p - 20) / 2, 0, 1);
+  const pulse = (p, on, off) => p < off ? clamp((p - on) / 2, 0, 1) : clamp(1 - (p - off) / 2, 0, 1), hold = p => pulse(p, 0, 20), press = (p, n) => p < 0 ? clamp((p + 2) / 2, 0, 1) : clamp((n - p) / 2, 0, 1);
 
   function timeline(plan, wait0) {
     const f = plan.f, lead = wait0 || 16, wait = "Waiting for the push";
     if (plan.kind === "floor") {
       const tr = plan.run.trace, n = tr.length - 1;
-      return { lead, settle: lead + n, total: lead + Math.max(n, 24) + 34, rate: 20, trace: tr, at(t) { const p = t - lead; return { along: sample(tr, p), y: 0, ext: hold(p), hit: p < -2 ? 0 : p < 0 ? (p + 2) / 2 : clamp((20 - p) / 2, 0, 1), tick: clamp(Math.floor(p), 0, n), of: n, phase: p <= 0 ? wait : p < 1 ? "The slime block pushes the boat" : p >= n ? "Stopped" : plan.stop && p >= n - 1 ? "Caught by the " + L.NAMES[plan.stop.kind === "web" ? "cobweb" : "powder_snow"].toLowerCase() : "Sliding over the floor" }; } };
+      return { lead, settle: lead + n, total: lead + Math.max(n, 24) + 34, rate: 20, trace: tr, at(t) { const p = t - lead; return { along: sample(tr, p), y: 0, ext: hold(p), hit: press(p, 20), tick: clamp(Math.floor(p), 0, n), of: n, phase: p <= 0 ? wait : p < 1 ? "The slime block pushes the boat" : p >= n ? "Stopped" : plan.stop && p >= n - 1 ? "Caught by the " + L.NAMES[plan.stop.kind === "web" ? "cobweb" : "powder_snow"].toLowerCase() : "Sliding over the floor" }; } };
     }
     if (plan.kind === "cart" || plan.kind === "honey") {
-      const honey = plan.kind === "honey", tr = [f.along(plan.start.u), ...plan.pushes], n = tr.length - 1;
+      const honey = plan.kind === "honey", cut = honey ? -11 : -7, tr = [f.along(plan.start.u), ...plan.pushes], n = tr.length - 1;
       return { lead, settle: lead + n, total: lead + 56, rate: 20, trace: tr, at(t) {
-        const p = t - lead, s = { along: sample(tr, p), y: 0.1875, cart: true, rail: p < -7, tick: clamp(Math.floor(p), 0, n), of: n, phase: p < -7 ? "The cart holds the boat on the rail" : p <= 0 ? "Rail broken" : p >= n ? "Parked" : "The piston pushes the cart" };
-        if (honey) { s.ext = p < 0 ? 0 : p < 1 ? p * 0.5 : p < 4 ? 1 : clamp(1 - (p - 4) / 2, 0, 1); s.head = p < 0 ? 0 : clamp(p * 0.5, 0, 1); s.kick = p < -5 ? 0 : p < -3 ? (p + 5) / 2 : p < 1 ? 1 : clamp(1 - (p - 1) / 2, 0, 1); } else { s.ext = hold(p); s.head = s.ext; }
+        const p = t - lead, s = { along: sample(tr, p), y: 0.1875, cart: true, rail: p < cut, tick: clamp(Math.floor(p), 0, n), of: n, phase: p < cut ? "The cart holds the boat on the rail" : p <= 0 ? "Rail broken" : p >= n ? "Parked" : "The piston pushes the cart" };
+        if (honey) { s.ext = pulse(p, 0, 1); s.head = p < 1 ? s.ext : 1; s.kick = pulse(p, -3, 1); } else { s.ext = hold(p); s.head = s.ext; s.hit = press(p, 20); }
         return s;
       } };
     }
     const cyc = 10, steps = 27, half = []; let rear = plan.start.u - HALF; half.push(rear);
     for (let i = 0; i < 4; i++) { const face = 2 + 0.5 * (i + 1); if (face > rear) rear = Math.min(3.125, rear + Math.min(face - rear, 0.5) + 0.01); half.push(rear); }
     for (let i = 1; i < plan.trace.length; i++) half.push((plan.trace[i] - f.base) * f.sg - HALF);
-    return { lead, settle: lead + cyc * (steps - 1) + 2, total: lead + cyc * steps + 90, rate: 60, trace: half.map(h => f.along(h + HALF)), at(t) {
-      const p = Math.max(0, t - lead), c = Math.min(steps, Math.floor(p / cyc)), q = c >= steps ? cyc : p - c * cyc;
-      return { along: f.along(sample(half, c * 2 + clamp(q, 0, 2)) + HALF), y: -0.125, front: c >= steps ? steps : c + clamp(q / 2, 0, 1), back: c >= steps ? steps : c + clamp((q - 5) / 2, 0, 1), reset: clamp((p - 2 * cyc + 5) / 2, 0, 1), tick: Math.min(c + 1, 25), of: 25, unit: "step", phase: p <= 0 ? "Waiting for the button" : c >= steps - 1 ? "Parked" : "The flying machine carries the boat" };
+    return { lead, settle: lead + cyc * (steps - 1) + 2, total: lead + cyc * steps + 40, rate: 20, trace: half.map(h => f.along(h + HALF)), at(t) {
+      const p = Math.max(0, t - lead), c = Math.min(steps, Math.floor(p / cyc)), q = c >= steps ? 0 : p - c * cyc, front = c + clamp(q / 2, 0, 1), back = c + clamp((q - 6) / 2, 0, 1), out = pulse(q, 0, 2), rear = pulse(q, 4, 6);
+      return { along: f.along(sample(half, c * 2 + clamp(q, 0, 2)) + HALF), y: -0.125, front, back, out, rear, reset: clamp((p - 14) / 2, 0, 1) - clamp((p - 44) / 2, 0, 1), hit: press(t - lead, 28), mark: c * 2 + clamp(q, 0, 2), tick: Math.min(c + 1, 25), of: 25, unit: "step", phase: p <= 0 ? "Waiting for the button" : c >= steps - 1 ? "Parked" : "The flying machine carries the boat" };
     } };
   }
 
-  const BASE = { east: 0, south: -Math.PI / 2, west: Math.PI, north: Math.PI / 2 }, FALL = 0.42, BARE = { smooth_stone: "frame", powder_snow: "drift" };
+  const BASE = { east: 0, south: -Math.PI / 2, west: Math.PI, north: Math.PI / 2 }, FALL = 0.42, BARE = { light_gray_concrete: "frame", powder_snow: "drift" }, ROD = { long: [-4.5, 12, 6, 10, 6, 10], short: [1, 12, 6, 10, 6, 10] };
 
   class Player {
     constructor(stage, opt) {
@@ -54,14 +54,13 @@
         const at = b.pos.map((v, i) => v - O[i]);
         if (b.id === "air") { if (b.tag === "hole" && !x.bare) { into("holes", { lo: at.map((v, i) => i === 1 ? v + 0.02 : v + 0.03), size: [0.94, 0.96, 0.94], c: "--glass", a: 0.75, mode: 2, delay: 0 }); picks.push({ lo: at, hi: at.map(v => v + 1), tip: ["Leave this cell empty", b.pos.join(" "), "A hole changes the average friction."] }); } continue; }
         const near = (dx, dy, dz) => map.get([b.pos[0] + dx, b.pos[1] + dy, b.pos[2] + dz].join(","));
-        const g = b.tag === "engine" ? (b.u === 1 ? "front" : "back") : b.id === "piston_head" ? "reset" : /_button$/.test(b.id) ? "press" : DYN[b.tag] || "base", q = root.Shapes.boxes(x.bare && BARE[b.id] ? Object.assign({}, b, { id: BARE[b.id] }) : b, near, O);
-        for (const v of q) v.delay = delay(b); into(g, ...q);
-        if (b.id === "sticky_piston" && b.props.extended !== "true") {
-          const h = root.Shapes.boxes({ id: "piston_head", pos: b.pos, props: b.props }, near, O); for (const v of h) v.delay = delay(b);
-          h[1].lo = h[1].lo.map((v, i) => v + 0); into(b.tag === "kicker" ? "kick" : b.tag === "engine" ? (b.u === 0 ? "front" : "back") : "ram", h[0]);
-          const rod = root.Shapes.orient(b.props.facing, [1, 12, 6, 10, 6, 10]); if (b.tag !== "engine") into(b.tag === "kicker" ? "kick" : "ram", { lo: rod.lo.map((v, i) => v + at[i]), size: rod.size, c: root.Shapes.colors.plank2, tex: 3, delay: delay(b) });
+        const g = b.tag === "engine" ? (b.u === 1 ? "front" : "back") : /_button$/.test(b.id) && b.tag === "button" ? "press" : DYN[b.tag] || "base", q = root.Shapes.boxes(x.bare && BARE[b.id] ? Object.assign({}, b, { id: BARE[b.id] }) : b, near, O);
+        for (const v of q) v.delay = delay(b); if (b.id !== "piston_head") into(g, ...q);
+        if (b.id === "piston_head" || (b.id === "sticky_piston" && b.props.extended !== "true")) {
+          const n = b.id === "piston_head" ? "hold" : b.tag === "kicker" ? "kick" : b.tag === "engine" ? (b.u === 0 ? "arm" : "lift") : "ram", [top] = root.Shapes.boxes({ id: "piston_head", pos: b.pos, props: b.props }, near, O); top.delay = delay(b); into(n, top);
+          for (const [end, size] of [["+", ROD.long], ["-", ROD.short]]) { const rod = root.Shapes.orient(b.props.facing, size); into(n + end, { lo: rod.lo.map((v, i) => v + at[i]), size: rod.size, c: root.Shapes.colors.plank2, tex: 3, delay: delay(b) }); }
         }
-        picks.push({ lo: at, hi: at.map(v => v + 1), group: g === "base" ? null : g, tip: [L.NAMES[b.id] || b.id, b.pos.join(" "), b.tag === "floor" || TIP[b.id] && b.tag === "stop" ? TIP[b.id] : b.id === "rail" ? TIP.rail : null] });
+        picks.push({ lo: at, hi: at.map(v => v + 1), group: b.id === "piston_head" ? "hold" : g === "base" ? null : g, tip: [L.NAMES[b.id] || b.id, b.pos.join(" "), b.tag === "floor" || TIP[b.id] && b.tag === "stop" ? TIP[b.id] : b.id === "rail" ? TIP.rail : null] });
         const c = at[0] + "," + at[2]; if (!cells.has(c)) cells.set(c, [at[0], at[2], delay(b)]);
       }
       for (const g in G) s.group(g, G[g], { drop: true });
@@ -101,12 +100,13 @@
       const e = q.ext || 0, end = this.t >= this.time.settle, ready = s.drop < 0 || s.drop > this.ready - 0.05, gone = this.leaving < 0 ? 1 : clamp(1 - this.leaving / 0.24, 0, 1);
       const fall = v => ({ up: (1 - ease(v)) * 1.7, fade: clamp(v * 2.6, 0, 1) * gone }), lift = (n, off, v, show) => { const g = s.get(n); if (!g) return; const d = fall(clamp(v, 0, 1)); g.off = [off[0], off[1] + d.up, off[2]]; g.fade = d.fade; g.show = show !== false && d.fade > 0; };
       const glow = (n, v) => { const g = s.get(n); if (g) { g.fade = v * gone; g.show = g.fade > 0; } }, came = s.drop < 0 ? 1 : (s.drop - this.ready + FALL) / FALL, on = clamp(came * 2 - 1, 0, 1);
-      set("ram", k(u, e)); set("head", k(u, q.head === undefined ? e : q.head)); set("kick", k(w, q.kick || 0)); set("rail", null, q.cart ? q.rail : undefined);
-      set("front", k(u, q.front || 0)); set("back", k(u, q.back || 0)); set("reset", k(w, -(q.reset || 0))); set("press", [0, -0.06 * clamp(q.hit || 0, 0, 1), 0]);
+      const ram = (n, off, v) => { set(n, off); set(n + "+", off, v > 0.5); set(n + "-", off, v <= 0.5); }, reset = q.reset || 0;
+      ram("ram", k(u, e), e); set("head", k(u, q.head === undefined ? e : q.head)); ram("kick", k(w, q.kick || 0), q.kick || 0); set("rail", null, q.cart ? q.rail : undefined);
+      set("front", k(u, q.front || 0)); set("back", k(u, q.back || 0)); set("reset", k(w, -reset)); ram("hold", k(w, -reset), 1 - reset); if (q.out !== undefined) { ram("arm", k(u, q.back + q.out), q.out); ram("lift", k(u, q.front - q.rear), q.rear); } set("press", [0, -0.06 * clamp(q.hit || 0, 0, 1), 0]);
       const past = this.t - this.time.lead, p = this.vec(q.along, f.y + q.y), held = this.held, done = clamp((this.t - this.time.settle) / 5, 0, 1);
       lift("boat", p, came); lift("boatbox", p, came); lift("boatok", p, came); lift("cart", this.vec(q.along, f.y + 0.0625), came, !!q.cart);
       { const a = s.get("boatbox"), b = s.get("boatok"), v = held ? done : 0; if (a) { a.fade *= 1 - v; a.show = a.show && a.fade > 0; } if (b) { b.fade *= v; b.show = b.show && b.fade > 0; } }
-      glow("path", on); glow("line", 0.45 * on + 0.55 * (held ? done : 0)); const path = s.get("path"), step = this.time.rate === 60 ? past / 5 : past; if (path) path.each = i => this.marks[i] <= step + 1e-6 ? 1 : this.x.bare ? 0 : 0.2;
+      glow("path", on); glow("line", 0.45 * on + 0.55 * (held ? done : 0)); const path = s.get("path"), step = q.mark === undefined ? past : q.mark; if (path) path.each = i => this.marks[i] <= step + 1e-6 ? 1 : this.x.bare ? 0 : 0.2;
       if (this.x.second !== undefined) { const go = clamp((this.t - this.time.settle - 8) / 14, 0, 1), from = this.x.second + (this.x.second - q.along) * 1.1 * (1 - go), v = this.vec(from, f.y); for (const n of ["boat2", "boat2box"]) { set(n, v, ready && end && go > 0); glow(n, end && go > 0 ? clamp(go * 3, 0, 1) : 0); } }
       const w0 = this.wallAt = this.time.settle + (this.x.second !== undefined ? 26 : 6), drop = this.x.wallNow ? came : (this.t - w0) / 10; lift("solid", [0, 0, 0], drop); glow("goal", drop > 0 ? 0 : on);
       q.end = end; q.t = this.t; q.ready = ready; this.state = q; if (this.o.onState) this.o.onState(q, this.time); s.request();
@@ -152,10 +152,10 @@
   }
 
   function bar(player) {
-    const { make } = root.UI, btn = make("button", { class: "btn sm main", type: "button", style: "min-width:70px" }, "Play"), range = make("input", { type: "range", min: 0, max: 1000, value: 0, "aria-label": "Time" }), read = make("span", { class: "read" }), sp = make("button", { class: "btn sm", type: "button", "aria-label": "Playback speed" }, "1×"), sizes = [1, 0.5, 0.25];
+    const { make } = root.UI, btn = make("button", { class: "btn sm main", type: "button", style: "min-width:70px" }, "Play"), range = make("input", { type: "range", min: 0, max: 1000, value: 0, "aria-label": "Time" }), read = make("span", { class: "read" }), sp = make("button", { class: "btn sm", type: "button", "aria-label": "Playback speed", title: "1× is game speed, 20 ticks a second" }, "1×"), sizes = () => player.plan && player.plan.kind === "machine" ? [1, 3, 0.5] : [1, 0.5, 0.25];
     const el = make("div", { class: "play" }, btn, range, read, sp), was = player.o.onState;
     btn.addEventListener("click", () => player.play(!player.playing)); range.addEventListener("input", () => { player.play(false); player.seek(range.value / 1000 * player.time.total); });
-    sp.addEventListener("click", () => { const i = (sizes.indexOf(player.speed) + 1) % 3; player.speed = sizes[i]; sp.textContent = ["1×", "½×", "¼×"][i]; });
+    sp.addEventListener("click", () => { const all = sizes(); player.speed = all[(all.indexOf(player.speed) + 1) % 3]; sp.textContent = { 3: "3×", 1: "1×", 0.5: "½×", 0.25: "¼×" }[player.speed]; });
     player.o.onPlay = on => { btn.textContent = on ? "Pause" : "Play"; };
     player.o.onState = (q, T) => { range.value = q.t / T.total * 1000; read.innerHTML = `<b>${q.tick}</b> / ${q.of}`; read.title = q.unit ? "Steps" : "Game ticks"; if (was) was(q, T); };
     el.addEventListener("keydown", e => e.stopPropagation());

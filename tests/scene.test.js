@@ -40,7 +40,7 @@ test("see-through blocks are drawn from far to near from every side", () => {
 
 test("no two solid faces share a plane", () => {
   each((s, p, name) => {
-    for (const t of [0, p.time.lead - 8, p.time.lead, p.time.settle, p.time.total]) {
+    for (const t of [0, p.time.lead - 8, p.time.lead, ...[1, 1.5, 2, 3, 5, 6.5, 7, 14.5, 21].map(v => p.time.lead + v), p.time.settle, p.time.total]) {
       p.seek(t); const list = boxes(s);
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
         const a = list[i], b = list[j]; if ((a.see && b.see) || (a.plain && b.plain)) continue;
@@ -81,4 +81,38 @@ test("blocks come in one at a time and the boat comes last", () => {
 
 test("a scene that leaves calls back once and then takes the next floor", () => {
   const b = builds("west"), s = stub(), p = new Player(s, {}); let n = 0; p.load(b.snow, { drop: true }); p.leave(() => { n++; p.load(b.web, { drop: true }); }); for (let i = 0; i < 30; i++) p.tick(0.05); assert.equal(n, 1); assert.equal(p.plan, b.web); assert.equal(s.out, -1);
+});
+
+test("every piston rod reaches from its base to its head and never sticks out behind", () => {
+  each((s, p, name) => {
+    if (/bare/.test(name)) return; const wood = box.Shapes.colors.plank2, step = 0.25;
+    for (let t = 0; t <= p.time.total; t += step) {
+      p.seek(t); const list = boxes(s), of = c => list.filter(q => q.c === c);
+      const rods = of(wood).filter(q => /^(ram|kick|arm|lift|hold)[+-]$/.test(q.g)), pistons = p.plan.blocks.filter(b => b.id === "sticky_piston").length;
+      assert.equal(rods.length, pistons, `${name} at ${t}: ${rods.length} rods for ${pistons} pistons`);
+      for (const r of rods) {
+        const size = r.hi.map((v, i) => v - r.lo[i]), k = size.indexOf(Math.max(...size)), side = [0, 1, 2].filter(i => i !== k), mid = side.map(i => (r.lo[i] + r.hi[i]) / 2);
+        const near = c => of(c).filter(q => side.every((i, n) => q.lo[i] < mid[n] && q.hi[i] > mid[n]) && q.lo[k] < r.hi[k] + 1e-6 && q.hi[k] > r.lo[k] - 1e-6);
+        const base = near(box.Shapes.colors.cobble), head = near(box.Shapes.colors.planks);
+        assert.ok(base.length, `${name} at ${t}: ${r.g} does not reach its base`); assert.ok(head.length, `${name} at ${t}: ${r.g} does not reach its head`);
+        assert.ok(base.some(b => r.lo[k] >= b.lo[k] - 1e-6 && r.lo[k] < b.hi[k] || r.hi[k] <= b.hi[k] + 1e-6 && r.hi[k] > b.lo[k]), `${name} at ${t}: ${r.g} sticks out behind its base`);
+      }
+    }
+  });
+});
+
+const GAME = {
+  snow: { ram: [[0, 0], [1, 0.5], [2, 1], [20, 1], [21, 0.5], [22, 0]] }, ghast: { ram: [[0, 0], [1, 0.5], [2, 1], [20, 1], [21, 0.5], [22, 0]] },
+  honey: { kick: [[-3, 0], [-2, 0.5], [-1, 1], [1, 1], [2, 0.5], [3, 0]], ram: [[0, 0], [0.98, 0.49], [1, 1], [2, 0.5], [3, 0]], head: [[0, 0], [0.98, 0.49], [1, 1], [3, 1]] },
+  machine: { front: [[0, 0], [1, 0.5], [2, 1], [10, 1], [12, 2], [262, 27], [300, 27]], back: [[0, 0], [6, 0], [7, 0.5], [8, 1], [16, 1], [18, 2], [268, 27], [300, 27]], arm: [[0, 0], [2, 1], [3, 0.5], [4, 0], [6, 0], [8, 1], [12, 2], [14, 1]], lift: [[0, 0], [2, 1], [4, 1], [5, 0.5], [6, 0], [8, 1], [12, 2], [16, 1]], hold: [[0, 0], [14, 0], [15, 1 / 2], [16, 1], [44, 1], [46, 0]] }
+};
+test("pistons move in the same ticks as in the game", () => {
+  for (const side of DIRS) { const b = builds(side); for (const id in GAME) {
+    const s = stub(), p = new Player(s, {}); p.load(b[id], { wall: W, face: b.face }); assert.equal(p.time.rate, 20, `${id} runs at 20 ticks a second`);
+    for (const g in GAME[id]) for (const [t, v] of GAME[id][g]) { p.seek(p.time.lead + t); const o = s.get(g + (s.get(g) ? "" : "+")).off, d = Math.hypot(...o); assert.ok(Math.abs(d - v) < 1e-9, `${id} ${side} ${g} at tick ${t}: ${d}, the game has ${v}`); }
+  } }
+});
+test("the home page and the first speed step play at game speed", () => {
+  assert.ok(!/speed:\s*[\d.]+/.test(read("js/home.js")));
+  const s = stub(), p = new Player(s, {}); p.load(builds("west").snow, { wall: W }); p.play(true); const t = p.t; p.tick(0.05); assert.ok(Math.abs(p.t - t - 1) < 1e-9);
 });

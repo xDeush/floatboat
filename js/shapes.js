@@ -1,10 +1,10 @@
 (function (root) {
   "use strict";
   const C = {
-    smooth_stone: "--c-S", packed_ice: "--c-I", blue_ice: "--c-B", slime_block: "--c-L", mud: "#5b5560", planks: "#b7935c", plank2: "#8f6e40", dark: "#4d5a68", iron: "#a3afbb", red: "#d23b33", redoff: "#7c2a2a",
+    light_gray_concrete: "--c-S", packed_ice: "--c-I", blue_ice: "--c-B", slime_block: "--c-L", mud: "#5b5560", planks: "#b7935c", plank2: "#8f6e40", dark: "#4d5a68", iron: "#a3afbb", red: "#d23b33", redoff: "#7c2a2a",
     bone: "#d5cec4", bone2: "#4a4650", honey: "#eda63a", quartz: "#e6e4df", cobble: "#7a8590", obs: "#56616e", white: "#f3f7fb", glass: "#bfe0f2", web: "#e8eef4"
   };
-  const TEX = { [C.smooth_stone]: 1, [C.packed_ice]: 2, [C.blue_ice]: 2, [C.planks]: 3, [C.plank2]: 3, "--hull": 3, "--hull-in": 3, [C.white]: 4, "--target": 4, [C.cobble]: 5, [C.obs]: 5, [C.mud]: 5 };
+  const TEX = { [C.light_gray_concrete]: 4, [C.packed_ice]: 2, [C.blue_ice]: 2, [C.planks]: 3, [C.plank2]: 3, "--hull": 3, "--hull-in": 3, [C.white]: 4, "--target": 4, [C.cobble]: 5, [C.obs]: 5, [C.mud]: 5 };
   const p = v => v / 16;
   const full = (c, a, mode) => [[0, 16, 0, 16, 0, 16, c, a, mode]];
   function arms(props, facing, one, center) {
@@ -13,7 +13,7 @@
     return out;
   }
   const SHAPES = {
-    smooth_stone: () => full(C.smooth_stone), packed_ice: () => full(C.packed_ice), blue_ice: () => full(C.blue_ice), mud: () => full(C.mud), redstone_block: () => full(C.red), powder_snow: () => full(C.white), drift: () => full(C.white, 0.42, 1), frame: () => full("--glass", 0.6, 2).map(q => [...q, 0.17]),
+    light_gray_concrete: () => full(C.light_gray_concrete), packed_ice: () => full(C.packed_ice), blue_ice: () => full(C.blue_ice), mud: () => full(C.mud), redstone_block: () => full(C.red), powder_snow: () => full(C.white), drift: () => full(C.white, 0.42, 1), frame: () => full("--glass", 0.6, 2).map(q => [...q, 0.17]),
     slime_block: () => [[3, 13, 3, 13, 3, 13, C.slime_block, 0.8], [0, 16, 0, 16, 0, 16, C.slime_block, 0.5]],
     honey_block: () => [[3, 13, 2, 12, 3, 13, C.honey, 0.8], [1, 15, 0, 15, 1, 15, C.honey, 0.55]],
     furnace: () => [[0, 16, 0, 16, 0, 16, C.obs], [15.8, 16.2, 2, 7, 3, 13, C.dark], [15.8, 16.2, 10, 13, 3, 13, C.dark]], glass: () => full(C.glass, 0.16),

@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("trace").setAttribute("d", d.join("")); $("head").setAttribute("d", `M${e}h.01`);
   }
   const player = new self.Player(stage, {
-    labels: false, sway: [0.52, 0.26, 0.32], speed: 1.1, pause: 0.35, lead: 8, still: U.still,
+    labels: false, sway: [0.52, 0.26, 0.32], pause: 0.35, lead: 8, still: U.still,
     onState(q) {
       if (!cur) return; const s = String(q.end ? cur.plan.end : q.along); $("now").textContent = q.end ? s : q.along.toFixed(9);
       if (q.end && !counted) { counted = true; ran++; if (cur.wall) floats++; }
