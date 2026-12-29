@@ -2,6 +2,8 @@
 
 Finds slime and ice floors that stop a Minecraft boat exactly where you need it, float aligned against a block, with one piston push and no rails. For Java Edition 26.2.
 
+**Open it: https://xdeush.github.io/floatboat/**
+
 ![floatboat](preview.png)
 
 Based on [floatcart](https://github.com/obsidivision/Minecart) by 07km, which does this with rails and minecarts. floatboat is its own code and borrows the idea and the look.
