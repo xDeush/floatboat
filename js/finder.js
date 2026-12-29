@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
     open = r; const plan = planOf(r), f = plan.f, A = f.x ? "X" : "Z", second = r.stopper ? edgeOf(r) : undefined, x = { wall: goal.wall, face: goal.face, stopper: r.stopper };
     const past = goal.wall ? P.overlap(edgeOf(r), goal.toward, goal.face) : null;
     if (!view) {
-      view = make("div", { class: "gl" }); stage = new self.Stage(view, { pad: [30, 44, 30, 26], el: 0.55 });
+      view = make("div", { class: "gl" }); stage = new self.Stage(view, { pad: [30, 44, 30, 26], el: 0.46 });
       if (!stage.dead) { player = new self.Player(stage, { still: U.still }); view.playbar = self.playBar(player); } else view.playbar = make("div");
     }
     const n = plan.materials.reduce((s, m) => s + m.n, 0), fact = (k, v) => [make("div", null, make("dt", null, k), make("dd", null, v))];

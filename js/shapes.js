@@ -4,6 +4,7 @@
     smooth_stone: "--c-S", packed_ice: "--c-I", blue_ice: "--c-B", slime_block: "--c-L", mud: "#5b5560", planks: "#b7935c", plank2: "#8f6e40", dark: "#4d5a68", iron: "#a3afbb", red: "#d23b33", redoff: "#7c2a2a",
     bone: "#d5cec4", bone2: "#4a4650", honey: "#eda63a", quartz: "#e6e4df", cobble: "#7a8590", obs: "#56616e", white: "#f3f7fb", glass: "#bfe0f2", web: "#e8eef4"
   };
+  const TEX = { [C.smooth_stone]: 1, [C.packed_ice]: 2, [C.blue_ice]: 2, [C.planks]: 3, [C.plank2]: 3, "--hull": 3, "--hull-in": 3, [C.white]: 4, "--target": 4, [C.cobble]: 5, [C.obs]: 5, [C.mud]: 5 };
   const p = v => v / 16;
   const full = (c, a, mode) => [[0, 16, 0, 16, 0, 16, c, a, mode]];
   function arms(props, facing, one, center) {
@@ -12,7 +13,7 @@
     return out;
   }
   const SHAPES = {
-    smooth_stone: () => full(C.smooth_stone), packed_ice: () => full(C.packed_ice), blue_ice: () => full(C.blue_ice), mud: () => full(C.mud), redstone_block: () => full(C.red), powder_snow: () => full(C.white),
+    smooth_stone: () => full(C.smooth_stone), packed_ice: () => full(C.packed_ice), blue_ice: () => full(C.blue_ice), mud: () => full(C.mud), redstone_block: () => full(C.red), powder_snow: () => full(C.white), drift: () => full(C.white, 0.42, 1), frame: () => full("--glass", 0.6, 2).map(q => [...q, 0.17]),
     slime_block: () => [[3, 13, 3, 13, 3, 13, C.slime_block, 0.8], [0, 16, 0, 16, 0, 16, C.slime_block, 0.5]],
     honey_block: () => [[3, 13, 2, 12, 3, 13, C.honey, 0.8], [1, 15, 0, 15, 1, 15, C.honey, 0.55]],
     furnace: () => [[0, 16, 0, 16, 0, 16, C.obs], [15.8, 16.2, 2, 7, 3, 13, C.dark], [15.8, 16.2, 10, 13, 3, 13, C.dark]], glass: () => full(C.glass, 0.16),
@@ -48,11 +49,11 @@
   }
   function boxes(b, near, origin) {
     const f = SHAPES[b.id]; if (!f) return [];
-    return f(b, near || (() => null)).map(q => { const d = q.dir || b.props.facing || "east", v = q.q || q, r = orient(d, v); r.lo = r.lo.map((n, i) => n + b.pos[i] - origin[i]); r.c = v[6]; if (v[7] !== undefined) r.a = v[7]; if (v[8] !== undefined) r.mode = v[8]; return r; });
+    return f(b, near || (() => null)).map(q => { const d = q.dir || b.props.facing || "east", v = q.q || q, r = orient(d, v); r.lo = r.lo.map((n, i) => n + b.pos[i] - origin[i]); r.c = v[6]; r.tex = TEX[v[6]]; if (v[7] !== undefined) r.a = v[7]; if (v[8] !== undefined) r.mode = v[8]; if (v[9] !== undefined) r.fill = v[9]; return r; });
   }
-  const turned = (dir, list) => list.map(q => { const r = orient(dir, q.map((v, i) => i === 0 || i === 1 || i === 4 || i === 5 ? v + 8 : v)); r.lo[0] -= 0.5; r.lo[2] -= 0.5; r.c = q[6]; return r; });
+  const turned = (dir, list) => list.map(q => { const r = orient(dir, q.map((v, i) => i === 0 || i === 1 || i === 4 || i === 5 ? v + 8 : v)); r.lo[0] -= 0.5; r.lo[2] -= 0.5; r.c = q[6]; r.tex = TEX[q[6]]; return r; });
   const slim = list => list.map(q => [q[0] * 0.985, q[1] * 0.985, q[2], q[3] * 0.99, q[4] * 0.985, q[5] * 0.985, q[6]]);
   const boat = dir => turned(dir, slim([[-14, 14, 0, 2, -7.8, 7.8, "--hull-in"], [-14, 14, 1, 8, -10, -8, "--hull"], [-14, 14, 1, 8, 8, 10, "--hull"], [-16, -14, 1, 8, -9, 9, "--hull"], [14, 16, 1, 8, -8, 8, "--hull"], [-6, 8, 7.4, 8.8, -13, -11.6, "--hull-in"], [-10, -6, 6.8, 9.4, -13.4, -11.2, "--hull-in"], [-6, 8, 7.4, 8.8, 11.6, 13, "--hull-in"], [-10, -6, 6.8, 9.4, 11.2, 13.4, "--hull-in"], [3, 4.4, 7, 8.6, -11.8, -9, "--hull-in"], [3, 4.4, 7, 8.6, 9, 11.8, "--hull-in"]]));
   const cart = dir => turned(dir, slim([[-8, 8, 0, 2, -7, 7, C.dark], [-10, 10, 1, 10, -8, -6, C.obs], [-10, 10, 1, 10, 6, 8, C.obs], [-10, -8, 1, 10, -6, 6, C.obs], [8, 10, 1, 10, -6, 6, C.obs]]));
-  root.Shapes = { boxes, boat, cart, colors: C, orient };
+  root.Shapes = { boxes, boat, cart, colors: C, orient, TEX };
 })(self);

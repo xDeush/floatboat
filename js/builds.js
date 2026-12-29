@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "machine", name: "Flying machine", line: "Works in lazy chunks, where boats do not move by themselves.", make: w => L.machineFor(w.face, w.dir, w.lane, W[1]), why: ["In a lazy chunk a boat only moves when a piston moves it. The machine carries it 25 blocks in steps of one.", "Every step rounds the position a little, always the same way. After 25 steps the edge is past the line by the last digits of the number. It depends on the distance from 0, and the finder shows it only where it works."] }
   ];
   const S = { b: LIST[0], side: "west" }, SIDES = ["north", "south", "west", "east"];
-  const stage = new self.Stage($("stage"), { pad: [56, 40, 36, 36], el: 0.52 }); let plan, w, second, A;
+  const stage = new self.Stage($("stage"), { pad: [56, 40, 36, 36], el: 0.46 }); let plan, w, second, A;
   const player = stage.dead ? null : new self.Player(stage, { still: U.still, onState(q) {
     if (!plan) return; $("now").textContent = (q.along).toFixed(q.end ? 14 : 6).slice(0, 18); if (q.end) $("now").textContent = String(plan.end); $("phase").textContent = q.phase;
   } });
