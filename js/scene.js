@@ -8,44 +8,48 @@
 
   const LEAVE = { spread: "0.24", each: "0.24", time: 0.5 };
   const BOX_VS = `#version 300 es
+  precision highp float; precision highp sampler2D;
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm;
   layout(location=2) in vec3 iMin; layout(location=3) in vec3 iSize; layout(location=4) in vec4 iCol; layout(location=5) in vec4 iMisc;
-  uniform mat4 uVP; uniform vec3 uOff; uniform vec3 uEye; uniform vec4 uTime; uniform float uFade; uniform float uGround;
-  out vec2 vUV; out float vDist; out float vHigh; flat out vec2 vDim; flat out vec4 vCol; flat out vec3 vKind; flat out float vLit; flat out float vFade; flat out float vBack; flat out vec3 vSeed;
+  uniform mat4 uVP; uniform vec3 uOff; uniform vec3 uEye; uniform vec4 uTime; uniform float uFade; uniform float uGround; uniform sampler2D uSkin;
+  out vec2 vUV; out vec2 vTex; out float vDist; out float vHigh; flat out vec4 vRect; flat out vec2 vDim; flat out vec4 vCol; flat out vec3 vKind; flat out float vLit; flat out float vFade; flat out float vBack;
+  vec3 spin(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
   void main(){
     float still = step(iMisc.y, -100.), at = clamp(iMisc.y / max(uTime.z, .001), 0., 1.);
     float k = uTime.x < 0. ? 1. : max(still, clamp((uTime.x - iMisc.y) / uTime.w, 0., 1.)), e = 1. - pow(1. - k, 4.);
     float q = uTime.y < 0. ? 0. : (1. - still) * clamp((uTime.y - at * ${LEAVE.spread}) / ${LEAVE.each}, 0., 1.);
-    vec3 p = iMin + aPos * iSize + uOff; p.y += (1. - e) * 1.7 + q * q * .9;
-    vFade = min(1., k * 2.6) * (1. - q) * uFade; vBack = dot(aNrm, uEye - p) < 0. ? 1. : 0.;
-    if (vFade <= .003 || (vBack > .5 && iMisc.x != 2.)) p = vec3(0., -9999., 0.);
-    vec3 n = abs(aNrm);
-    vUV = n.x > .5 ? aPos.zy * iSize.zy : n.y > .5 ? aPos.xz * iSize.xz : aPos.xy * iSize.xy;
-    vDim = n.x > .5 ? iSize.zy : n.y > .5 ? iSize.xz : iSize.xy;
-    vLit = n.x > .5 ? .66 : n.z > .5 ? .82 : aNrm.y > 0. ? 1. : .5;
-    vHigh = n.y > .5 ? 9. : p.y - uGround; vCol = iCol; vKind = iMisc.xzw; vSeed = floor(iMin * 4. + aNrm * 7.);
+    int skin = int(iMisc.z + .5) - 1, face = aNrm.x > .5 ? 0 : aNrm.x < -.5 ? 1 : aNrm.y > .5 ? 2 : aNrm.y < -.5 ? 3 : aNrm.z > .5 ? 4 : 5;
+    vec2 ab = face < 2 ? aPos.zy : face < 4 ? aPos.xz : aPos.xy; vDim = face < 2 ? iSize.zy : face < 4 ? iSize.xz : iSize.xy; vUV = ab * vDim;
+    vec3 p = iMin + aPos * iSize, nrm = aNrm; bool gone = false; vTex = vec2(0.); vRect = vec4(0.);
+    if (skin >= 0) {
+      vec4 a = texelFetch(uSkin, ivec2(face * 2, skin), 0), b = texelFetch(uSkin, ivec2(face * 2 + 1, skin), 0), r = texelFetch(uSkin, ivec2(12, skin), 0), o = texelFetch(uSkin, ivec2(13, skin), 0);
+      vec2 c = a.xy + a.zw + b.xy; vTex = a.xy + ab.x * a.zw + ab.y * b.xy; vRect = vec4(min(a.xy, c), max(a.xy, c)); gone = b.z < .5;
+      if (o.w > .5) { p = iMin + o.xyz + spin(r, aPos * iSize - o.xyz); nrm = spin(r, aNrm); }
+    }
+    p += uOff; p.y += (1. - e) * 1.7 + q * q * .9;
+    vFade = min(1., k * 2.6) * (1. - q) * uFade; vBack = dot(nrm, uEye - p) < 0. ? 1. : 0.;
+    if (gone || vFade <= .003 || (vBack > .5 && iMisc.x != 2.)) p = vec3(0., -9999., 0.);
+    vLit = dot(nrm * nrm, vec3(.6, nrm.y > 0. ? 1. : .5, .8));
+    vHigh = abs(nrm.y) > .7 ? 9. : p.y - uGround; vCol = iCol; vKind = iMisc.xzw;
     gl_Position = uVP * vec4(p, 1.); vDist = gl_Position.w;
   }`;
   const BOX_FS = `#version 300 es
   precision highp float;
-  in vec2 vUV; in float vDist; in float vHigh; flat in vec2 vDim; flat in vec4 vCol; flat in vec3 vKind; flat in float vLit; flat in float vFade; flat in float vBack; flat in vec3 vSeed;
-  uniform vec3 uFogC; uniform vec2 uFog; uniform float uPx; uniform vec2 uEdge; uniform float uMix; out vec4 o;
-  float h(vec2 p){ p = fract(p * vec2(.1031, .1130) + dot(vSeed, vec3(.137, .071, .193))); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 97.); }
-  float grain(vec2 q, float t){
-    if (t < 1.5) return (h(q) - .5) * .07 + (h(floor(q / vec2(5., 2.)) + 40.) - .5) * .06;
-    if (t < 2.5) return (h(q) - .5) * .03 + step(.8, h(vec2(floor((q.x - q.y) / 2.), floor((q.x + q.y) / 9.)) + 60.)) * .085;
-    if (t < 3.5) { float r = floor(q.y / 4.), y = q.y - r * 4.; return (h(vec2(floor(q.x / 4.), q.y)) - .5) * .11 - step(y, .5) * .17 - step(abs(q.x - floor(h(vec2(r, 9.)) * 15.)), .5) * .12; }
-    if (t < 4.5) return (h(floor(q / 2.)) - .5) * .022;
-    return (h(floor(q / 2.)) - .5) * .13 + (h(q) - .5) * .06;
-  }
+  in vec2 vUV; in vec2 vTex; in float vDist; in float vHigh; flat in vec4 vRect; flat in vec2 vDim; flat in vec4 vCol; flat in vec3 vKind; flat in float vLit; flat in float vFade; flat in float vBack;
+  uniform vec3 uFogC; uniform vec2 uFog; uniform float uPx; uniform vec2 uEdge; uniform float uMix; uniform sampler2D uSheet; uniform vec2 uSize; out vec4 o;
   void main(){
     vec2 fw = max(fwidth(vUV), vec2(1e-6)), d = min(vUV, vDim - vUV) / fw;
     float line = 1. - smoothstep(.75 * uPx - .5, .75 * uPx + .6, min(d.x, d.y)), a = vCol.a; vec3 c = vCol.rgb;
-    if (vKind.y > .5) c *= 1. + grain(floor(vUV * 16.), vKind.y) * (1. - smoothstep(.45, 1.1, max(fw.x, fw.y) * 16.));
+    if (vKind.y > .5) {
+      vec2 w = max(fwidth(vTex), vec2(1e-6)), seam = floor(vTex + .5), mid = (vRect.xy + vRect.zw) * .5, uv = seam + clamp((vTex - seam) / w, -.5, .5);
+      uv = clamp(uv, min(vRect.xy + .5, mid), max(vRect.zw - .5, mid)); vec4 t = textureGrad(uSheet, uv / uSize, dFdx(vTex) / uSize, dFdy(vTex) / uSize);
+      if (uMix > .5 && t.a < .5) discard;
+      c *= t.rgb; if (uMix < .5) a *= t.a;
+    }
     if (vKind.x < 1.5) c *= vLit * mix(.8, 1., clamp(vHigh, 0., 1.));
     if (vKind.x > 2.5) a = vCol.a;
     else if (vKind.x > 1.5) a *= vBack > .5 ? line * .5 : mix(vKind.z, 1., line);
-    else if (vKind.x > .5) { c = mix(c, c * uEdge.x + uEdge.y, line); a = mix(a, max(a, .8), line); }
+    else if (vKind.x > .5) c *= mix(1., uEdge.x, line);
     float f = clamp((vDist - uFog.x) / (uFog.y - uFog.x), 0., 1.);
     c = mix(c, uFogC, f); o = uMix > .5 ? vec4(mix(uFogC, c, vFade), 1.) : vec4(c, a * vFade);
     if (o.a < .004) discard;
@@ -107,7 +111,7 @@
       const gl = this.gl = cv.getContext("webgl2", { antialias: true, alpha: false });
       if (!gl) { cv.remove(); const m = document.createElement("div"); m.className = "gl-none"; m.textContent = "The 3D view needs WebGL 2."; host.prepend(m); this.dead = true; return; }
       this.box = this.program(BOX_VS, BOX_FS); this.gnd = this.program(GND_VS, GND_FS);
-      this.cube = this.buffer(cube());
+      this.cube = this.buffer(cube()); this.skins = new Map(); this.skinTex = gl.createTexture(); this.sheet = gl.createTexture(); this.ready = false; sheet().then(im => { if (this.dead) return; if (im) this.paint(im); this.ready = true; this.request(); });
       this.quad = gl.createVertexArray(); gl.bindVertexArray(this.quad); this.buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
       this.tex = gl.createTexture(); this.texBox = [0, 0, 1, 1];
       this.flow = this.vao(gl.createBuffer()); this.dust = this.vao(gl.createBuffer()); this.bits = []; this.groups = new Map(); this.marks = []; this.pickable = [];
@@ -136,14 +140,29 @@
       [[2, 3, 0], [3, 3, 12], [4, 4, 24], [5, 4, 40]].forEach(([l, n, at]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 56, at); gl.vertexAttribDivisor(l, 1); });
       gl.bindVertexArray(null); return { vao, b, n: 0 };
     }
+    paint(im) {
+      const gl = this.gl, far = gl.getExtension("EXT_texture_filter_anisotropic"); gl.bindTexture(gl.TEXTURE_2D, this.sheet); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (far) gl.texParameterf(gl.TEXTURE_2D, far.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    }
+    skin(k) {
+      if (!k) return 0; if (!this.skins.has(k)) { this.skins.set(k, this.skins.size + 1); this.fresh = true; }
+      return this.skins.get(k);
+    }
+    table() {
+      if (!this.fresh) return; this.fresh = false; const gl = this.gl, n = this.skins.size, d = new Float32Array(n * 14 * 4); let at = 0;
+      for (const k of this.skins.keys()) { k.faces.forEach((f, i) => { if (f) d.set([...f, 1, 0], at + i * 8); }); if (k.rot) d.set([...k.rot, 1], at + 48); at += 56; }
+      gl.bindTexture(gl.TEXTURE_2D, this.skinTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 14, n, 0, gl.RGBA, gl.FLOAT, d);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    }
     theme() { this.pal = {}; this.bg = css("--scene"); this.grid = css("--grid"); this.night = this.bg[0] + this.bg[1] + this.bg[2] < 1.5; if (this.rebuild) this.rebuild(); this.request(); }
     color(c) { if (Array.isArray(c)) return c; if (c[0] === "#") return hex(c); return this.pal[c] || (this.pal[c] = css(c)); }
 
     clear() { const gl = this.gl; for (const g of this.groups.values()) if (g.solid) { gl.deleteBuffer(g.solid.b); gl.deleteVertexArray(g.solid.vao); } this.groups.clear(); this.pickable = []; }
     group(name, boxes, o) {
       const g = Object.assign({ name, off: [0, 0, 0], show: true, drop: false, fade: 1 }, o), gl = this.gl;
-      const row = q => { const c = this.color(q.c); return [...q.lo, ...q.size, c[0], c[1], c[2], q.a === undefined ? 1 : q.a, q.mode === undefined ? 1 : q.mode, g.drop ? q.delay || 0 : -1e3, q.tex || 0, q.fill === undefined ? 0.1 : q.fill]; };
-      const see = q => (q.a !== undefined && q.a < 1) || q.mode === 2, solid = boxes.filter(q => !see(q));
+      const row = q => { const c = this.color(q.c); return [...q.lo, ...q.size, c[0], c[1], c[2], q.a === undefined ? 1 : q.a, q.mode === undefined ? 1 : q.mode, g.drop ? q.delay || 0 : -1e3, this.skin(q.skin), q.fill === undefined ? 0.1 : q.fill]; };
+      const solid = boxes.filter(q => !see(q));
       if (solid.length) { g.solid = this.vao(gl.createBuffer()); gl.bindBuffer(gl.ARRAY_BUFFER, g.solid.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(solid.flatMap(row)), gl.STATIC_DRAW); g.solid.n = solid.length; }
       g.clear = boxes.filter(see).map(q => ({ row: row(q), lo: q.lo, hi: q.lo.map((v, i) => v + q.size[i]) }));
       this.groups.set(name, g); this.request(); return g;
@@ -214,7 +233,7 @@
 
     draw() {
       if (this.dead || !this.W) return;
-      this.camera();
+      this.camera(); this.table();
       const gl = this.gl, { vp, eye, d, c, r } = this.cam, time = [this.drop, this.out, this.dropTime - this.fall, this.fall];
       gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(...this.bg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(true);
@@ -223,9 +242,9 @@
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(u.uS, 0);
       gl.bindVertexArray(this.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.useProgram(this.box.p); u = this.box.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uFogC, this.bg); gl.uniform2f(u.uFog, d + r * 1.2, d + r * 5); gl.uniform1f(u.uPx, this.px); gl.uniform3fv(u.uEye, eye); gl.uniform4fv(u.uTime, time); gl.uniform1f(u.uGround, this.ground);
-      gl.uniform2f(u.uEdge, this.night ? 0.6 : 0.62, 0); gl.uniform1f(u.uMix, 1);
+      gl.uniform2f(u.uEdge, 0.74, 0); gl.uniform1f(u.uMix, 1); gl.uniform2fv(u.uSize, root.Models.size); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.skinTex); gl.uniform1i(u.uSkin, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.sheet); gl.uniform1i(u.uSheet, 2); gl.activeTexture(gl.TEXTURE0);
       gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
-      const all = [...this.groups.values()].filter(g => g.show && g.fade > 0);
+      const all = this.ready ? [...this.groups.values()].filter(g => g.show && g.fade > 0) : [];
       for (const g of all) if (g.solid) { gl.uniform3fv(u.uOff, g.off); gl.uniform1f(u.uFade, g.fade); gl.bindVertexArray(g.solid.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, g.solid.n); }
       gl.uniform3f(u.uOff, 0, 0, 0); gl.uniform1f(u.uFade, 1);
       if (this.bits.length) {
@@ -298,13 +317,16 @@
       this.tip.hidden = false; const w = this.tip.offsetWidth, h = this.tip.offsetHeight;
       this.tip.style.left = clamp(p[0] + 16, 4, this.W - w - 4) + "px"; this.tip.style.top = clamp(p[1] + 16 + h > this.H ? p[1] - h - 10 : p[1] + 16, 4, this.H - h - 4) + "px";
     }
-    request() { if (this.dead || this.raf) return; this.raf = requestAnimationFrame(t => { this.raf = 0; const dt = Math.min(0.12, (t - (this.last || t)) / 1000); this.last = t; let more = this.tick ? this.tick(dt) : false; if (this.bits.length) { this.fly(dt); more = true; } if (this.glide) { this.glide.t += dt / 1.4; more = true; if (this.glide.t >= 1) this.glide = null; } if (this.seen !== false) this.draw(); if (more && this.seen !== false && !document.hidden) this.request(); else this.last = 0; }); }
+    request() { if (this.dead || this.raf) return; this.raf = requestAnimationFrame(t => { this.raf = 0; const dt = Math.min(0.12, (t - (this.last || t)) / 1000); this.last = t; let more = this.tick && this.ready ? this.tick(dt) : false; if (this.bits.length) { this.fly(dt); more = true; } if (this.glide) { this.glide.t += dt / 1.4; more = true; if (this.glide.t >= 1) this.glide = null; } if (this.seen !== false) this.draw(); if (more && this.seen !== false && !document.hidden) this.request(); else this.last = 0; }); }
   }
 
+  const see = q => q.soft === true || (q.a !== undefined && q.a < 1) || q.mode === 2;
+  let picture = null;
+  const sheet = () => picture || (picture = new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = root.Models.sheet; }));
   function cube() {
     const out = [], F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
     for (const [n, u, v] of F) { const o = n.map(q => q > 0 ? 1 : 0), p = (a, b) => o.map((q, i) => q + u[i] * a + v[i] * b); for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) out.push(...p(a, b), ...n); }
     return new Float32Array(out);
   }
-  Object.assign(Stage, { spread, reach, before, order, LEAVE }); root.Stage = Stage; root.Ease = { clamp, ease };
+  Object.assign(Stage, { see, spread, reach, before, order, LEAVE }); root.Stage = Stage; root.Ease = { clamp, ease };
 })(self);

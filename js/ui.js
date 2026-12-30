@@ -11,9 +11,9 @@
   function svg(tag, attrs, ...kids) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); e.append(...kids.flat(Infinity).filter(Boolean)); return e; }
   async function copy(text, b) { const old = b.textContent; try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch (e) { b.textContent = "Could not copy"; } setTimeout(() => { b.textContent = old; }, 1300); }
   const command = text => make("div", { class: "cmd" }, make("code", null, text), make("button", { type: "button", onclick: e => copy(text, e.currentTarget) }, "Copy"));
-  const SYM = ".SIBL", WORDS = ["empty", "stone", "packed ice", "blue ice", "slime"];
+  const TILE = ["o", "tx tx-light_gray_concrete", "tx tx-packed_ice", "tx tx-blue_ice", "tx tx-slime_block"], WORDS = ["empty", "concrete", "packed ice", "blue ice", "slime"];
   function floor(cols, stop) {
-    return make("span", { class: "floor", role: "img", "aria-label": cols.map(c => c.map(q => WORDS[q]).join(", ")).join("; ") }, cols.map((c, u) => make("span", { class: "col" + (stop && stop.at === u ? " web" : "") }, c.map(q => make("i", { class: q ? SYM[q] : "o" })))), stop ? make("span", { class: "stop" }, stop.kind === "web" ? "+ cobweb" : "+ powder snow") : null);
+    return make("span", { class: "floor", role: "img", "aria-label": cols.map(c => c.map(q => WORDS[q]).join(", ")).join("; ") }, cols.map((c, u) => make("span", { class: "col" + (stop && stop.at === u ? " web" : "") }, c.map(q => make("i", { class: TILE[q] })))), stop ? make("span", { class: "stop" }, stop.kind === "web" ? "+ cobweb" : "+ powder snow") : null);
   }
   const sci = v => { if (!v) return "0"; const [m, e] = Math.abs(v).toExponential(2).split("e"); return (v < 0 ? "−" : "") + m + "e" + (e[0] === "-" ? "−" + e.slice(1) : e.slice(1)); };
   function digits(v, target) {

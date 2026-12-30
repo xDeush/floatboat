@@ -15,19 +15,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
-<script src="js/theme.js"></script>
-<script src="js/ui.js" defer></script>
-<script src="js/physics.js" defer></script>
-<script src="js/floor.js" defer></script>
-<script src="js/plans.js" defer></script>
-<script src="js/schematic.js" defer></script>
-<script src="js/engine.js" defer></script>
-<script src="js/scene.js" defer></script>
-<script src="js/shapes.js" defer></script>
-<script src="js/player.js" defer></script>
-<script src="js/detail.js" defer></script>
-<script src="js/finder.js" defer></script>
+<link rel="stylesheet" href="site.css?v=e34e3b24">
+<script src="js/theme.js?v=e34e3b24"></script>
+<script src="js/ui.js?v=e34e3b24" defer></script>
+<script src="js/physics.js?v=e34e3b24" defer></script>
+<script src="js/floor.js?v=e34e3b24" defer></script>
+<script src="js/plans.js?v=e34e3b24" defer></script>
+<script src="js/schematic.js?v=e34e3b24" defer></script>
+<script src="js/engine.js?v=e34e3b24" defer></script>
+<script src="js/scene.js?v=e34e3b24" defer></script>
+<script src="js/models.js?v=e34e3b24" defer></script>
+<script src="js/shapes.js?v=e34e3b24" defer></script>
+<script src="js/player.js?v=e34e3b24" defer></script>
+<script src="js/detail.js?v=e34e3b24" defer></script>
+<script src="js/finder.js?v=e34e3b24" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap bar">
@@ -48,7 +49,7 @@
 <div class="two" style="margin-top:12px"><label><span id="lane-l">Z of the middle row</span><input type="text" id="lane" inputmode="numeric" autocomplete="off"></label><label>Y the boat stands on<input type="text" id="fy" inputmode="numeric" autocomplete="off"></label></div></div>
 <p class="err" id="error" hidden>Fill the marked fields with numbers between −30,000,000 and 30,000,000.</p>
 <div id="floor-only" class="f" style="gap:16px"><div class="f"><span class="lab">Longest floor, in columns</span><div class="seg" role="radiogroup" aria-label="Longest floor"><label><input type="radio" name="cols" value="5" checked><span>5</span></label><label><input type="radio" name="cols" value="6"><span>6</span></label><label><input type="radio" name="cols" value="7"><span>7</span></label><label><input type="radio" name="cols" value="8"><span>8</span></label></div><p class="hint" id="cols-h"></p></div>
-<details class="more"><summary>Blocks and push direction</summary><div><div class="f"><label class="tick"><input type="checkbox" name="use" value="4" checked><span class="sw" style="--c:var(--c-L)"></span>Slime</label><label class="tick"><input type="checkbox" name="use" value="2" checked><span class="sw" style="--c:var(--c-I)"></span>Packed ice</label><label class="tick"><input type="checkbox" name="use" value="3" checked><span class="sw" style="--c:var(--c-B)"></span>Blue ice</label><label class="tick"><input type="checkbox" name="use" value="0" checked><span class="sw hole" style="--c:none"></span>Empty cells</label><label class="tick"><input type="checkbox" name="use" value="5" checked><span class="sw" style="--c:#e8eef4"></span>Cobweb</label><label class="tick"><input type="checkbox" name="use" value="6" checked><span class="sw" style="--c:#f3f7fb"></span>Powder snow</label></div><div class="f"><span class="lab">Pushed to the</span><div class="seg" role="radiogroup" aria-label="Push direction"><label><input type="radio" name="push" value="any" checked><span>Either</span></label><label><input type="radio" name="push" value="east"><span>East</span></label><label><input type="radio" name="push" value="west"><span>West</span></label></div></div></div></details></div>
+<details class="more"><summary>Blocks and push direction</summary><div><div class="f"><label class="tick"><input type="checkbox" name="use" value="4" checked><span class="sw tx tx-slime_block"></span>Slime</label><label class="tick"><input type="checkbox" name="use" value="2" checked><span class="sw tx tx-packed_ice"></span>Packed ice</label><label class="tick"><input type="checkbox" name="use" value="3" checked><span class="sw tx tx-blue_ice"></span>Blue ice</label><label class="tick"><input type="checkbox" name="use" value="0" checked><span class="sw hole"></span>Empty cells</label><label class="tick"><input type="checkbox" name="use" value="5" checked><span class="sw tx tx-cobweb"></span>Cobweb</label><label class="tick"><input type="checkbox" name="use" value="6" checked><span class="sw tx tx-powder_snow"></span>Powder snow</label></div><div class="f"><span class="lab">Pushed to the</span><div class="seg" role="radiogroup" aria-label="Push direction"><label><input type="radio" name="push" value="any" checked><span>Either</span></label><label><input type="radio" name="push" value="east"><span>East</span></label><label><input type="radio" name="push" value="west"><span>West</span></label></div></div></div></details></div>
 </div><div class="go" id="go"><button class="btn main" id="find" type="submit">Find floors</button></div></form>
 <section class="console" aria-label="Results">
 <form class="panel checkbar" id="checkbar" novalidate><label class="code">Check a floor<input type="text" id="code" placeholder=".S. SIS SSS" autocomplete="off" spellcheck="false"></label><label>Pushed<select id="cdir"></select></label><label>First block<input type="text" id="first" inputmode="numeric" placeholder="fit" autocomplete="off"></label><button class="btn" type="submit">Run it</button><p class="err" id="cerr" hidden></p></form>
@@ -64,7 +65,7 @@
 <footer><div class="wrap">
 <p>Made by xDeush. Based on <a href="https://obsidivision.github.io/Minecart/index.html">floatcart</a> by 07km, which does this with rails and minecarts.</p>
 <p><a href="https://github.com/obsidivision/Minecart">floatcart on GitHub</a></p>
-<p class="legal">Java Edition 26.2. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+<p class="legal">Java Edition 26.2. Block textures are Minecraft's and belong to Mojang. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
 </div></footer>
 </body>
 </html>

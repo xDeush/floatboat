@@ -42,11 +42,18 @@ There is no build step. Serve the folder with any web server, for example `pytho
 
 ```
 npm test
+npm run stamp
 ```
+
+Run `npm run stamp` after every change. It gives the pages a new version, so nobody keeps seeing old files from the browser cache.
+
+The blocks in the 3D view use the models and textures of the game. `python tools/textures.py <26.2 client jar>` reads them from your own copy and writes [`js/models.js`](js/models.js), with only the blocks these builds need.
 
 ## Credits
 
 - [floatcart](https://github.com/obsidivision/Minecart) by 07km: the idea and the style this follows.
 - [Source Serif 4](https://github.com/adobe-fonts/source-serif) and [Source Sans 3](https://github.com/adobe-fonts/source-sans) by Adobe, SIL Open Font License.
+
+The block, boat and minecart textures are from Minecraft and belong to Mojang. They are here only to show the builds.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

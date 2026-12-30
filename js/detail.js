@@ -1,10 +1,8 @@
 (function (root) {
   "use strict";
-  const U = root.UI, make = U.make, P = root.Physics, L = root.Plans, C = root.Shapes.colors, HALF = 0.6875;
+  const U = root.UI, make = U.make, P = root.Physics, L = root.Plans, HALF = 0.6875;
   const ABBR = { light_gray_concrete: "S", packed_ice: "I", blue_ice: "B", slime_block: "L", sticky_piston: "P", stone_button: "btn", oak_button: "btn", rail: "rail", dried_ghast: "gh", oak_trapdoor: "tr", glass_pane: "pane", iron_chain: "ch", oak_fence: "fe", cobblestone_wall: "wall", honey_block: "H", redstone_block: "R", repeater: "rep", observer: "ob", lever: "lev", redstone_wire: "dust", redstone_wall_torch: "tor", smooth_quartz_stairs: "st", mud: "M", furnace: "F", cobweb: "web", powder_snow: "sn", piston_head: "hd" };
-  const TINT = { sticky_piston: C.planks, piston_head: C.planks, stone_button: C.iron, oak_button: C.planks, rail: C.iron, dried_ghast: C.bone, oak_trapdoor: C.planks, glass_pane: C.glass, iron_chain: C.iron, oak_fence: C.planks, cobblestone_wall: C.cobble, honey_block: C.honey, repeater: C.iron, observer: "#93a0ad", lever: C.iron, redstone_wire: "#e06a62", redstone_wall_torch: "#e06a62", redstone_block: "#e06a62", smooth_quartz_stairs: C.quartz, mud: "#a39aa8", furnace: "#97a2ae", cobweb: C.web, powder_snow: C.white };
-  const tint = id => TINT[id] || (C[id] && C[id].startsWith("--") ? `var(${C[id]})` : C[id]) || "var(--c-S)";
-  const swatch = id => make("span", { class: "sw", style: `--c:${tint(id)}` });
+  const swatch = id => make("span", { class: "sw tx tx-" + id });
   const join = a => a.join(" ");
   const span = (a, b) => `${Math.min(a, b).toFixed(2)} to ${Math.max(a, b).toFixed(2)}`;
 
@@ -26,7 +24,7 @@
         if (wall && !b) out.push(make("div", { class: "c goal", title: `Target block, ${i} ${plan.f.y + h} ${j}` }, "T"));
         else if (!b) out.push(make("div"));
         else if (b.tag === "hole") out.push(make("div", { class: "c hole", title: `Leave empty, ${join(b.pos)}` }, "·"));
-        else out.push(make("div", { class: "c", style: `--c:${tint(b.id)}`, title: `${L.NAMES[b.id] || b.id}, ${join(b.pos)}${b.props.facing ? ", facing " + b.props.facing : ""}` }, ABBR[b.id] || "?"));
+        else out.push(make("div", { class: "c tx tx-" + b.id, title: `${L.NAMES[b.id] || b.id}, ${join(b.pos)}${b.props.facing ? ", facing " + b.props.facing : ""}` }, ABBR[b.id] || "?"));
       }
     }
     g.append(...out); return make("div", { class: "map-wrap" }, g);
@@ -77,5 +75,5 @@
     const dl = (f, t) => [t, () => U.download(f, plan, tag)];
     return [make("button", { class: "btn main", type: "button", onclick: () => U.download("litematic", plan, tag) }, "Download .litematic"), U.menu("More", [dl("schem", "WorldEdit .schem"), dl("nbt", "Structure block .nbt"), dl("commands", "Commands .mcfunction"), ...(more || [])])];
   }
-  root.Detail = { map, layers, levels, materials, meter, steps, partner, save, swatch, tint };
+  root.Detail = { map, layers, levels, materials, meter, steps, partner, save, swatch };
 })(self);

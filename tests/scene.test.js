@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert"), { read, P, F, L, DIRS } = require("./load.js");
 const box = { Physics: P, Floor: F, Plans: L };
-for (const f of ["js/scene.js", "js/shapes.js", "js/player.js"]) new Function("self", read(f))(box);
+for (const f of ["js/scene.js", "js/models.js", "js/shapes.js", "js/player.js"]) new Function("self", read(f))(box);
 const { Stage, Player } = box, W = [-105, 64, 73];
 
 function stub() {
@@ -9,7 +9,7 @@ function stub() {
   return { o: {}, drop: -1, held: false, group(name, boxes, o) { const v = Object.assign({ name, boxes, off: [0, 0, 0], show: true }, o); g.set(name, v); return v; }, get: n => g.get(n), all: () => [...g.values()], clear() { g.clear(); }, shadows() {}, label(l) { this.marks = l; }, request() {}, home() { this.homes = (this.homes || 0) + 1; } };
 }
 function boxes(s) {
-  return s.all().filter(g => g.show).flatMap(g => g.boxes.map(q => ({ g: g.name, see: (q.a !== undefined && q.a < 1) || q.mode === 2, c: q.c, plain: q.mode === 0, lo: q.lo.map((v, i) => v + g.off[i]), hi: q.lo.map((v, i) => v + g.off[i] + q.size[i]) })));
+  return s.all().filter(g => g.show).flatMap(g => g.boxes.map(q => ({ g: g.name, see: Stage.see(q), id: q.id, plain: q.mode === 0 && !q.skin, skin: q.skin, cell: q.skin ? q.skin.name.split("#")[0] : null, lo: q.lo.map((v, i) => v + g.off[i]), hi: q.lo.map((v, i) => v + g.off[i] + q.size[i]) })));
 }
 const eye = (s, az, el) => { const [lo, hi] = s.fitBox; return lo.map((v, i) => (v + hi[i]) / 2 + 16 * [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)][i]); };
 const builds = side => {
@@ -43,8 +43,9 @@ test("no two solid faces share a plane", () => {
     for (const t of [0, p.time.lead - 8, p.time.lead, ...[1, 1.5, 2, 3, 5, 6.5, 7, 14.5, 21].map(v => p.time.lead + v), p.time.settle, p.time.total]) {
       p.seek(t); const list = boxes(s);
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-        const a = list[i], b = list[j]; if ((a.see && b.see) || (a.plain && b.plain)) continue;
+        const a = list[i], b = list[j]; if ((a.see && b.see) || (a.plain && b.plain) || (a.skin && a.skin.rot) || (b.skin && b.skin.rot) || (a.cell && a.cell === b.cell && a.g === b.g)) continue;
         for (let k = 0; k < 3; k++) for (const e of ["lo", "hi"]) {
+          const face = k * 2 + (e === "hi" ? 0 : 1); if ([a, b].some(q => q.skin && !q.skin.faces[face])) continue;
           if ((k === 1 && e === "lo") || Math.abs(a[e][k] - b[e][k]) > 5e-4) continue;
           let area = 1; for (let m = 0; m < 3; m++) if (m !== k) area *= Math.max(0, Math.min(a.hi[m], b.hi[m]) - Math.max(a.lo[m], b.lo[m]));
           if (area < 1e-4) continue;
@@ -85,15 +86,14 @@ test("a scene that leaves calls back once and then takes the next floor", () => 
 
 test("every piston rod reaches from its base to its head and never sticks out behind", () => {
   each((s, p, name) => {
-    if (/bare/.test(name)) return; const wood = box.Shapes.colors.plank2, step = 0.25;
+    if (/bare/.test(name)) return; const step = 0.25;
     for (let t = 0; t <= p.time.total; t += step) {
-      p.seek(t); const list = boxes(s), of = c => list.filter(q => q.c === c);
-      const rods = of(wood).filter(q => /^(ram|kick|arm|lift|hold)[+-]$/.test(q.g)), pistons = p.plan.blocks.filter(b => b.id === "sticky_piston").length;
+      p.seek(t); const list = boxes(s), rods = list.filter(q => /^(ram|kick|arm|lift|hold)[+-]$/.test(q.g)), pistons = p.plan.blocks.filter(b => b.id === "sticky_piston").length;
       assert.equal(rods.length, pistons, `${name} at ${t}: ${rods.length} rods for ${pistons} pistons`);
       for (const r of rods) {
         const size = r.hi.map((v, i) => v - r.lo[i]), k = size.indexOf(Math.max(...size)), side = [0, 1, 2].filter(i => i !== k), mid = side.map(i => (r.lo[i] + r.hi[i]) / 2);
-        const near = c => of(c).filter(q => side.every((i, n) => q.lo[i] < mid[n] && q.hi[i] > mid[n]) && q.lo[k] < r.hi[k] + 1e-6 && q.hi[k] > r.lo[k] - 1e-6);
-        const base = near(box.Shapes.colors.cobble), head = near(box.Shapes.colors.planks);
+        const near = ok => list.filter(q => ok(q) && side.every((i, n) => q.lo[i] < mid[n] && q.hi[i] > mid[n]) && q.lo[k] < r.hi[k] + 1e-6 && q.hi[k] > r.lo[k] - 1e-6);
+        const base = near(q => q.id === "sticky_piston"), head = near(q => /^(ram|kick|arm|lift|hold)$/.test(q.g));
         assert.ok(base.length, `${name} at ${t}: ${r.g} does not reach its base`); assert.ok(head.length, `${name} at ${t}: ${r.g} does not reach its head`);
         assert.ok(base.some(b => r.lo[k] >= b.lo[k] - 1e-6 && r.lo[k] < b.hi[k] || r.hi[k] <= b.hi[k] + 1e-6 && r.hi[k] > b.lo[k]), `${name} at ${t}: ${r.g} sticks out behind its base`);
       }
@@ -115,4 +115,15 @@ test("pistons move in the same ticks as in the game", () => {
 test("the home page and the first speed step play at game speed", () => {
   assert.ok(!/speed:\s*[\d.]+/.test(read("js/home.js")));
   const s = stub(), p = new Player(s, {}); p.load(builds("west").snow, { wall: W }); p.play(true); const t = p.t; p.tick(0.05); assert.ok(Math.abs(p.t - t - 1) < 1e-9);
+});
+
+test("every block has its model from the game and every face stays inside its own texture", () => {
+  const { size, faces, states, icons } = box.Models, seen = new Set(); let n = 0;
+  each((s, p) => { for (const q of s.all().flatMap(g => g.boxes)) if (q.skin) seen.add(q.skin); });
+  for (const k of seen) for (const f of k.faces) if (f) { n++; const [u, v, a, b, c, d] = f, us = [u, u + a, u + c, u + a + c], vs = [v, v + b, v + d, v + b + d]; assert.ok(Math.min(...us) >= 8 && Math.min(...vs) >= 8 && Math.max(...us) <= size[0] - 8 && Math.max(...vs) <= size[1] - 8, k.name); }
+  assert.ok(n > 300); assert.ok(faces.length > 300 && Object.keys(states).length > 80);
+  for (const side of DIRS) { const b = builds(side); for (const id in b) if (b[id] && b[id].blocks) for (const q of b[id].blocks) if (q.id !== "air") assert.ok(icons[q.id], `no picture for ${q.id}`); }
+});
+test("the model file has every state the site can draw", () => {
+  const out = require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "../tools/states.js")], { encoding: "utf8" }).trim().split("\n"); assert.ok(out.length > 80); for (const k of out) assert.ok(box.Models.states[k.trim()], k);
 });

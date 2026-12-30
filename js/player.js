@@ -28,7 +28,7 @@
     } };
   }
 
-  const BASE = { east: 0, south: -Math.PI / 2, west: Math.PI, north: Math.PI / 2 }, FALL = 0.42, BARE = { light_gray_concrete: "frame", powder_snow: "drift" }, ROD = { long: [-4.5, 12, 6, 10, 6, 10], short: [1, 12, 6, 10, 6, 10] };
+  const BASE = { east: 0, south: -Math.PI / 2, west: Math.PI, north: Math.PI / 2 }, FALL = 0.42, BARE = { light_gray_concrete: "frame", powder_snow: "drift" };
 
   class Player {
     constructor(stage, opt) {
@@ -45,7 +45,7 @@
     leave(then) { this.leaving = 0; this.then = then; this.playing = true; this.s.request(); }
     build() {
       const s = this.s, plan = this.plan, f = plan.f, O = plan.lo, x = this.x, G = {}, into = (g, ...b) => (G[g] = G[g] || []).push(...b);
-      const map = new Map(plan.blocks.filter(b => b.id !== "air").map(b => [b.pos.join(","), b])), face = f.dir;
+      const look = b => x.bare && BARE[b.id] ? Object.assign({}, b, { id: BARE[b.id] }) : b, map = new Map(plan.blocks.filter(b => b.id !== "air").map(b => [b.pos.join(","), look(b)])), face = f.dir;
       const picks = [], cells = new Map(); s.clear();
       const DYN = { head: "head", rail: "rail", kick: "kick", reset: "reset" };
       const real = plan.blocks.filter(b => b.id !== "air").sort((a, b) => a.h - b.h || (a.u + a.w * 0.34) - (b.u + b.w * 0.34)), gap = Math.min(0.052, 1.05 / real.length), turn = new Map(real.map((b, i) => [b, i * gap])), delay = b => turn.get(b) || 0;
@@ -53,12 +53,11 @@
       for (const b of plan.blocks) {
         const at = b.pos.map((v, i) => v - O[i]);
         if (b.id === "air") { if (b.tag === "hole" && !x.bare) { into("holes", { lo: at.map((v, i) => i === 1 ? v + 0.02 : v + 0.03), size: [0.94, 0.96, 0.94], c: "--glass", a: 0.75, mode: 2, delay: 0 }); picks.push({ lo: at, hi: at.map(v => v + 1), tip: ["Leave this cell empty", b.pos.join(" "), "A hole changes the average friction."] }); } continue; }
-        const near = (dx, dy, dz) => map.get([b.pos[0] + dx, b.pos[1] + dy, b.pos[2] + dz].join(","));
-        const g = b.tag === "engine" ? (b.u === 1 ? "front" : "back") : /_button$/.test(b.id) && b.tag === "button" ? "press" : DYN[b.tag] || "base", q = root.Shapes.boxes(x.bare && BARE[b.id] ? Object.assign({}, b, { id: BARE[b.id] }) : b, near, O);
-        for (const v of q) v.delay = delay(b); if (b.id !== "piston_head") into(g, ...q);
+        const g = b.tag === "engine" ? (b.u === 1 ? "front" : "back") : /_button$/.test(b.id) && b.tag === "button" ? "press" : DYN[b.tag] || "base", near = (dx, dy, dz) => { const n = map.get([b.pos[0] + dx, b.pos[1] + dy, b.pos[2] + dz].join(",")); return n && (g === "base") === (!DYN[n.tag] && n.tag !== "engine") ? n : null; }, q = b.id === "piston_head" ? [] : root.Shapes.boxes(look(b), near, O);
+        for (const v of q) v.delay = delay(b); if (q.length) into(g, ...q);
         if (b.id === "piston_head" || (b.id === "sticky_piston" && b.props.extended !== "true")) {
-          const n = b.id === "piston_head" ? "hold" : b.tag === "kicker" ? "kick" : b.tag === "engine" ? (b.u === 0 ? "arm" : "lift") : "ram", [top] = root.Shapes.boxes({ id: "piston_head", pos: b.pos, props: b.props }, near, O); top.delay = delay(b); into(n, top);
-          for (const [end, size] of [["+", ROD.long], ["-", ROD.short]]) { const rod = root.Shapes.orient(b.props.facing, size); into(n + end, { lo: rod.lo.map((v, i) => v + at[i]), size: rod.size, c: root.Shapes.colors.plank2, tex: 3, delay: delay(b) }); }
+          const n = b.id === "piston_head" ? "hold" : b.tag === "kicker" ? "kick" : b.tag === "engine" ? (b.u === 0 ? "arm" : "lift") : "ram", h = root.Shapes.head(b.props.facing, at);
+          for (const v of [h.plate, h.long, h.short]) v.delay = delay(b); into(n, h.plate); into(n + "+", h.long); into(n + "-", h.short);
         }
         picks.push({ lo: at, hi: at.map(v => v + 1), group: b.id === "piston_head" ? "hold" : g === "base" ? null : g, tip: [L.NAMES[b.id] || b.id, b.pos.join(" "), b.tag === "floor" || TIP[b.id] && b.tag === "stop" ? TIP[b.id] : b.id === "rail" ? TIP.rail : null] });
         const c = at[0] + "," + at[2]; if (!cells.has(c)) cells.set(c, [at[0], at[2], delay(b)]);
@@ -71,7 +70,7 @@
       const marks = [], clear = v => (x.face === undefined || Math.abs(v + this.edge - x.face) > 0.05) && marks.every(i => Math.abs(tr[i] - v) > 0.05); tr.forEach((v, i) => { if (clear(v)) marks.push(i); }); this.marks = marks;
       s.group("path", marks.map(i => tr[i]).map(v => { const c = vec(v + this.edge, f.y + 0.006), t = 0.013; return { lo: f.x ? [c[0] - t, c[1], c[2] - HALF] : [c[0] - HALF, c[1], c[2] - t], size: f.x ? [t * 2, 0.008, HALF * 2] : [HALF * 2, 0.008, t * 2], c: "--boat", a: 0.95, mode: 3 }; }), {});
       if (x.wall) {
-        const w = x.wall.map((v, i) => v - O[i]); if (!x.bare) s.group("goal", [{ lo: w.map(v => v - 0.004), size: [1.008, 1.008, 1.008], c: "--glass", a: 0.7, mode: 2 }], {}); s.group("solid", [{ lo: w, size: [1, 1, 1], c: "--target" }], {});
+        const w = x.wall.map((v, i) => v - O[i]); if (!x.bare) s.group("goal", [{ lo: w.map(v => v - 0.004), size: [1.008, 1.008, 1.008], c: "--glass", a: 0.7, mode: 2 }], {}); s.group("solid", E.boxes({ id: "cyan_concrete", pos: x.wall, props: {} }, null, O), {});
         picks.push({ lo: w, hi: w.map(v => v + 1), tip: ["The block to align with", x.wall.join(" "), x.wallNow ? "It can stand here from the start." : "Place it after the boat has stopped."] });
       }
       if (x.face !== undefined && !x.quiet) { const q = x.face - (f.x ? O[0] : O[2]), y = f.y - O[1] + 0.012, z = lane - (f.x ? O[2] : O[0]); s.group("line", [{ lo: f.x ? [q - 0.014, y, z - 1.6] : [z - 1.6, y, q - 0.014], size: f.x ? [0.028, 0.012, 3.2] : [3.2, 0.012, 0.028], c: "--ok", a: 1, mode: 3 }], {}); }
@@ -118,7 +117,7 @@
         const p = to - T.lead, i = Math.floor(p), n = T.trace.length - 1;
         if (i >= 0 && i < n && Math.floor(from - T.lead) < i) {
           const v = Math.abs(T.trace[i + 1] - T.trace[i]), a = T.trace[i], u = Math.floor((a - f.base) * f.sg);
-          for (const w of [-1, 0, 1]) { const b = plan.blocks.find(q => q.tag === "floor" && q.u === u && q.w === w); if (!b || Math.random() > v * 1.6) continue; const c = at(a), r = P.DIRS[f.right]; s.burst([c[0] + r.dx * w * 0.62, c[1], c[2] + r.dz * w * 0.62], { n: 1 + Math.round(v * 3), c: root.Shapes.colors[b.id], speed: 0.9, up: 1.7, life: 0.55, size: 0.065, wide: [0.4, 0.4] }); }
+          for (const w of [-1, 0, 1]) { const b = plan.blocks.find(q => q.tag === "floor" && q.u === u && q.w === w); if (!b || Math.random() > v * 1.6) continue; const c = at(a), r = P.DIRS[f.right]; s.burst([c[0] + r.dx * w * 0.62, c[1], c[2] + r.dz * w * 0.62], { n: 1 + Math.round(v * 3), c: root.Shapes.tones[b.id], speed: 0.9, up: 1.7, life: 0.55, size: 0.065, wide: [0.4, 0.4] }); }
         }
       }
       if (hit(T.settle)) s.burst(at(T.trace[T.trace.length - 1] + this.edge), { n: 8, c: "--glass", speed: 0.7, up: 1, life: 0.5, size: 0.05, wide });

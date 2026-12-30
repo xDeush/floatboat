@@ -4,6 +4,7 @@
   "description": "Finds slime and ice floors that leave a Minecraft boat float aligned",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "stamp": "node tools/stamp.js",
     "start": "npx --yes http-server -c-1 ."
   }
 }
