@@ -70,12 +70,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const n = plan.materials.reduce((s, m) => s + m.n, 0), fact = (k, v) => [make("div", null, make("dt", null, k), make("dd", null, v))];
     const inside = make("div", { class: "detail-in" },
-      make("dl", { class: "facts" }, fact(r.stopper ? "Helper boat parks at " + A : "Boat stops at " + A, String(plan.end)), r.stopper ? fact("Aligned boat stops at " + A, String(second)) : fact("Pushed", f.dir), fact("Size", plan.size.join(" × ")), fact("Blocks", String(n))),
+      make("dl", { class: "facts" }, fact(r.stopper ? "Helper boat parks at " + A : "Boat stops at " + A, String(plan.end)), r.stopper ? fact("Second boat stops at " + A, String(second)) : fact("Pushed", f.dir), fact("Size", plan.size.join(" × ")), fact("Blocks", String(n))),
       make("div", { class: "view3" }, view, view.playbar),
       make("div", { class: "under" }, D.save(plan, r.cols ? "floor" : r.id, [r.cols ? ["Copy floor code", e => U.copy(plan.code, e)] : null, ["Copy link to this build", e => U.copy(location.href, e)]].filter(Boolean)), make("span", { class: "grow" }), make("button", { class: "btn", type: "button", onclick: () => stage && !stage.dead && stage.home() }, "Reset view")),
       make("div", { class: "how" }, make("div", null, make("h3", null, "Build it"), D.steps(plan, x)), make("div", null, make("h3", null, "Blocks by layer"), D.layers(plan, x), D.materials(plan), past === null ? null : make("div", { style: "margin-top:20px" }, make("h3", null, "The edge, magnified"), D.meter(past, r.stopper ? "The second boat" : "The boat")))));
     detail = make("tr", { class: "detail" }, make("td", { colspan: 8 }, inside)); draw();
-    if (player) { player.load(plan, { wall: goal.wall, face: goal.face, second, wallNow: !!goal.wall && plan.kind === "cart" && !r.stopper, drop: !quiet }); stage.size(); if (U.still) player.seek(player.time.settle + 20); else player.play(true); }
+    if (player) { player.load(plan, { wall: goal.wall, face: goal.face, want: goal.wall ? undefined : goal.mid, second, wallNow: !!goal.wall && plan.kind === "cart" && !r.stopper, drop: !quiet }); stage.size(); if (U.still) player.seek(player.time.settle + 20); else player.play(true); }
     save();
   }
 

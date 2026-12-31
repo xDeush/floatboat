@@ -238,7 +238,7 @@ ICONS = {
     "light_gray_concrete": "block/light_gray_concrete", "packed_ice": "block/packed_ice", "blue_ice": "block/blue_ice", "slime_block": "block/slime_block", "honey_block": "block/honey_block_top", "sticky_piston": "block/piston_top_sticky", "piston_head": "block/piston_top_sticky",
     "stone_button": "block/stone", "oak_button": "block/oak_planks", "rail": "block/rail", "dried_ghast": "block/dried_ghast_hydration_0_north", "oak_trapdoor": "block/oak_trapdoor", "glass_pane": "block/glass", "iron_chain": "item/iron_chain", "oak_fence": "block/oak_planks", "cobblestone_wall": "block/cobblestone",
     "redstone_block": "block/redstone_block", "repeater": "item/repeater", "observer": "block/observer_front", "lever": "block/lever", "redstone_wire": "item/redstone", "redstone_wall_torch": "block/redstone_torch", "smooth_quartz_stairs": "block/quartz_block_bottom", "mud": "block/mud", "furnace": "block/furnace_front",
-    "cobweb": "block/cobweb", "powder_snow": "block/powder_snow", "cyan_concrete": "block/cyan_concrete",
+    "cobweb": "block/cobweb", "powder_snow": "block/powder_snow",
 }
 
 names = subprocess.run(["node", os.path.join(HERE, "states.js")], capture_output=True, text=True, check=True).stdout.split("\n")

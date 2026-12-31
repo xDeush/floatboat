@@ -1,7 +1,7 @@
 {
   "name": "floatboat",
   "private": true,
-  "description": "Finds slime and ice floors that leave a Minecraft boat float aligned",
+  "description": "Finds slime and ice floors that stop a Minecraft boat at any exact position",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "stamp": "node tools/stamp.js",

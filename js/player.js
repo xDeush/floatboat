@@ -66,14 +66,14 @@
       const E = root.Shapes, dir = face, edge = c => ({ lo: [-HALF - 0.004, 0, -HALF - 0.004], size: [HALF * 2 + 0.008, 0.5665, HALF * 2 + 0.008], c, a: 0.95, mode: 2 });
       s.group("boat", E.boat(dir), {}); s.group("boatbox", [edge("--glass")], {}); s.group("boatok", [edge("--ok")], {}); s.group("cart", E.cart(dir), {});
       const lane = f.lane + 0.5, vec = (a, y) => f.x ? [a - O[0], y - O[1], lane - O[2]] : [lane - O[0], y - O[1], a - O[2]]; this.vec = vec;
-      const tr = this.time.trace, end = tr[tr.length - 1], side = x.face !== undefined && (x.face - end) * f.sg > 0 ? 1 : -1; this.edge = side * f.sg * HALF; this.held = x.face !== undefined && x.second === undefined && [f.dir, P.OPP[f.dir]].some(d => P.isFloat(P.overlap(plan.end, d, x.face)));
-      const marks = [], clear = v => (x.face === undefined || Math.abs(v + this.edge - x.face) > 0.05) && marks.every(i => Math.abs(tr[i] - v) > 0.05); tr.forEach((v, i) => { if (clear(v)) marks.push(i); }); this.marks = marks;
+      const tr = this.time.trace, end = tr[tr.length - 1], want = x.want === undefined ? plan.end : x.want, line = this.line = x.face === undefined ? want + f.sg * HALF : x.face, side = x.face === undefined || (line - end) * f.sg > 0 ? 1 : -1; this.edge = side * f.sg * HALF; this.held = x.second === undefined && (x.face === undefined ? Math.abs(plan.end - want) < 1e-6 : [f.dir, P.OPP[f.dir]].some(d => P.isFloat(P.overlap(plan.end, d, line))));
+      const marks = [], clear = v => Math.abs(v + this.edge - line) > 0.05 && marks.every(i => Math.abs(tr[i] - v) > 0.05); tr.forEach((v, i) => { if (clear(v)) marks.push(i); }); this.marks = marks;
       s.group("path", marks.map(i => tr[i]).map(v => { const c = vec(v + this.edge, f.y + 0.006), t = 0.013; return { lo: f.x ? [c[0] - t, c[1], c[2] - HALF] : [c[0] - HALF, c[1], c[2] - t], size: f.x ? [t * 2, 0.008, HALF * 2] : [HALF * 2, 0.008, t * 2], c: "--boat", a: 0.95, mode: 3 }; }), {});
       if (x.wall) {
-        const w = x.wall.map((v, i) => v - O[i]); if (!x.bare) s.group("goal", [{ lo: w.map(v => v - 0.004), size: [1.008, 1.008, 1.008], c: "--glass", a: 0.7, mode: 2 }], {}); s.group("solid", E.boxes({ id: "cyan_concrete", pos: x.wall, props: {} }, null, O), {});
-        picks.push({ lo: w, hi: w.map(v => v + 1), tip: ["The block to align with", x.wall.join(" "), x.wallNow ? "It can stand here from the start." : "Place it after the boat has stopped."] });
+        const w = x.wall.map((v, i) => v - O[i]); s.group("goal", [{ lo: w.map(v => v - 0.004), size: [1.008, 1.008, 1.008], c: "--glass", a: 0.7, mode: 2 }], {});
+        picks.push({ lo: w, hi: w.map(v => v + 1), tip: ["Your block", x.wall.join(" "), x.wallNow ? "It can stand here from the start." : "Place it after the boat has stopped."] });
       }
-      if (x.face !== undefined && !x.quiet) { const q = x.face - (f.x ? O[0] : O[2]), y = f.y - O[1] + 0.012, z = lane - (f.x ? O[2] : O[0]); s.group("line", [{ lo: f.x ? [q - 0.014, y, z - 1.6] : [z - 1.6, y, q - 0.014], size: f.x ? [0.028, 0.012, 3.2] : [3.2, 0.012, 0.028], c: "--ok", a: 1, mode: 3 }], {}); }
+      { const q = line - (f.x ? O[0] : O[2]), y = f.y - O[1] + 0.012, z = lane - (f.x ? O[2] : O[0]); s.group("line", [{ lo: f.x ? [q - 0.014, y, z - 1.6] : [z - 1.6, y, q - 0.014], size: f.x ? [0.028, 0.012, 3.2] : [3.2, 0.012, 0.028], c: "--ok", a: 1, mode: 3 }], {}); }
       if (x.second !== undefined) { s.group("boat2", E.boat(dir), {}); s.group("boat2box", [edge("--ok")], {}); }
       picks.push({ group: "boat", lo: [-HALF, 0, -HALF], hi: [HALF, 0.5625, HALF], tip: ["The boat", null, "1.375 blocks wide. The outline is its hitbox."] });
       s.pickable = picks;
@@ -88,9 +88,9 @@
       const plan = this.plan, x = this.x, O = plan.lo, out = [], top = (b, h) => [b.pos[0] - O[0] + 0.5, b.pos[1] - O[1] + h, b.pos[2] - O[2] + 0.5], btn = plan.blocks.find(b => b.tag === "button");
       const g = this.s;
       out.push({ text: x.second !== undefined ? "helper boat" : "the boat", at: () => { const o = g.get("boat").off; return [o[0], o[1] + 0.6, o[2]]; } });
-      if (x.second !== undefined) out.push({ text: "aligned boat", cls: "edge", at: () => { const b = g.get("boat2"), o = b.off || [0, 0, 0]; return b.show ? [o[0], o[1] + 0.6, o[2]] : null; } });
+      if (x.second !== undefined) out.push({ text: "second boat", cls: "edge", at: () => { const b = g.get("boat2"), o = b.off || [0, 0, 0]; return b.show ? [o[0], o[1] + 0.6, o[2]] : null; } });
       if (btn) out.push({ text: btn.id === "lever" ? "lever" : "button", at: top(btn, 0.3) });
-      if (x.wall) out.push({ text: "target block", cls: "edge", at: [x.wall[0] - O[0] + 0.5, x.wall[1] - O[1] + 1, x.wall[2] - O[2] + 0.5] });
+      if (x.wall) out.push({ text: "your block", at: [x.wall[0] - O[0] + 0.5, x.wall[1] - O[1] + 1, x.wall[2] - O[2] + 0.5] });
       const st = plan.blocks.find(b => b.tag === "stop"); if (st) out.push({ text: L.NAMES[st.id].toLowerCase(), at: top(st, 1) });
       g.label(out);
     }
@@ -105,9 +105,8 @@
       const past = this.t - this.time.lead, p = this.vec(q.along, f.y + q.y), held = this.held, done = clamp((this.t - this.time.settle) / 5, 0, 1);
       lift("boat", p, came); lift("boatbox", p, came); lift("boatok", p, came); lift("cart", this.vec(q.along, f.y + 0.0625), came, !!q.cart);
       { const a = s.get("boatbox"), b = s.get("boatok"), v = held ? done : 0; if (a) { a.fade *= 1 - v; a.show = a.show && a.fade > 0; } if (b) { b.fade *= v; b.show = b.show && b.fade > 0; } }
-      glow("path", on); glow("line", 0.45 * on + 0.55 * (held ? done : 0)); const path = s.get("path"), step = q.mark === undefined ? past : q.mark; if (path) path.each = i => this.marks[i] <= step + 1e-6 ? 1 : this.x.bare ? 0 : 0.2;
+      const met = this.met = this.time.settle + (this.x.second === undefined ? 0 : 22), lock = held || this.x.second !== undefined ? clamp((this.t - met) / 5, 0, 1) : 0; glow("path", on); glow("goal", on); glow("line", 0.45 * on + 0.55 * lock); const path = s.get("path"), step = q.mark === undefined ? past : q.mark; if (path) path.each = i => this.marks[i] <= step + 1e-6 ? 1 : this.x.bare ? 0 : 0.2;
       if (this.x.second !== undefined) { const go = clamp((this.t - this.time.settle - 8) / 14, 0, 1), from = this.x.second + (this.x.second - q.along) * 1.1 * (1 - go), v = this.vec(from, f.y); for (const n of ["boat2", "boat2box"]) { set(n, v, ready && end && go > 0); glow(n, end && go > 0 ? clamp(go * 3, 0, 1) : 0); } }
-      const w0 = this.wallAt = this.time.settle + (this.x.second !== undefined ? 26 : 6), drop = this.x.wallNow ? came : (this.t - w0) / 10; lift("solid", [0, 0, 0], drop); glow("goal", drop > 0 ? 0 : on);
       q.end = end; q.t = this.t; q.ready = ready; this.state = q; if (this.o.onState) this.o.onState(q, this.time); s.request();
     }
     dust(from) {
@@ -121,10 +120,7 @@
         }
       }
       if (hit(T.settle)) s.burst(at(T.trace[T.trace.length - 1] + this.edge), { n: 8, c: "--glass", speed: 0.7, up: 1, life: 0.5, size: 0.05, wide });
-      if (this.x.wall && !this.x.wallNow && hit(this.wallAt + 7)) {
-        const w = this.x.wall.map((v, i) => v - plan.lo[i]), c = [w[0] + 0.5, w[1] + 0.02, w[2] + 0.5]; s.burst(c, { n: 12, c: "--glass", speed: 1.5, up: 1, life: 0.5, size: 0.06, wide: [0.9, 0.9] });
-        s.burst(at(this.x.face, 0.1), { n: 26, c: "--ok", speed: 1.5, up: 3.2, life: 1, size: 0.07, wide: f.x ? [0.05, 1.3] : [1.3, 0.05] });
-      }
+      if ((this.held || this.x.second !== undefined) && hit(this.met)) s.burst(at(this.line, 0.1), { n: 18, c: "--ok", speed: 1.2, up: 2.6, life: 0.9, size: 0.065, wide: f.x ? [0.05, 1.3] : [1.3, 0.05] });
     }
     tick(dt) {
       const s = this.s; let more = false;

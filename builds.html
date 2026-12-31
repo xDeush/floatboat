@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tested builds | floatboat</title>
-<meta name="description" content="Seven ready builds that float align a boat, played tick by tick in 3D, with what the game measured.">
+<meta name="description" content="Seven ready builds that stop a boat at an exact position, played tick by tick in 3D, with what the game measured.">
 <meta property="og:title" content="Tested builds | floatboat">
-<meta property="og:description" content="Seven ready builds that float align a boat, played tick by tick in 3D, with what the game measured.">
+<meta property="og:description" content="Seven ready builds that stop a boat at an exact position, played tick by tick in 3D, with what the game measured.">
 <meta property="og:url" content="https://xdeush.github.io/floatboat/builds.html">
 <meta property="og:image" content="https://xdeush.github.io/floatboat/preview.png">
 <meta property="og:image:width" content="1280">
@@ -15,20 +15,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=9c1baee1">
-<script src="js/theme.js?v=9c1baee1"></script>
-<script src="js/ui.js?v=9c1baee1" defer></script>
-<script src="js/physics.js?v=9c1baee1" defer></script>
-<script src="js/floor.js?v=9c1baee1" defer></script>
-<script src="js/plans.js?v=9c1baee1" defer></script>
-<script src="js/schematic.js?v=9c1baee1" defer></script>
-<script src="js/results.js?v=9c1baee1" defer></script>
-<script src="js/scene.js?v=9c1baee1" defer></script>
-<script src="js/models.js?v=9c1baee1" defer></script>
-<script src="js/shapes.js?v=9c1baee1" defer></script>
-<script src="js/player.js?v=9c1baee1" defer></script>
-<script src="js/detail.js?v=9c1baee1" defer></script>
-<script src="js/builds.js?v=9c1baee1" defer></script>
+<link rel="stylesheet" href="site.css?v=f379844c">
+<script src="js/theme.js?v=f379844c"></script>
+<script src="js/ui.js?v=f379844c" defer></script>
+<script src="js/physics.js?v=f379844c" defer></script>
+<script src="js/floor.js?v=f379844c" defer></script>
+<script src="js/plans.js?v=f379844c" defer></script>
+<script src="js/schematic.js?v=f379844c" defer></script>
+<script src="js/results.js?v=f379844c" defer></script>
+<script src="js/scene.js?v=f379844c" defer></script>
+<script src="js/models.js?v=f379844c" defer></script>
+<script src="js/shapes.js?v=f379844c" defer></script>
+<script src="js/player.js?v=f379844c" defer></script>
+<script src="js/detail.js?v=f379844c" defer></script>
+<script src="js/builds.js?v=f379844c" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap bar">
@@ -42,11 +42,10 @@
 <aside>
 <div><h1>Tested builds</h1><p class="hint">Each one ran in Java 26.2 and stopped where the site said. All but the flying machine work at any coordinates.</p></div>
 <div class="picks" id="list" role="radiogroup" aria-label="Build"></div>
-<div class="f"><span class="lab">Boat stands on this side of the block</span><div class="seg" role="radiogroup" aria-label="Side"><label><input type="radio" name="side" value="north"><span>North</span></label><label><input type="radio" name="side" value="south"><span>South</span></label><label><input type="radio" name="side" value="west"><span>West</span></label><label><input type="radio" name="side" value="east"><span>East</span></label></div></div>
+<div class="f"><span class="lab">Pushed to the</span><div class="seg" role="radiogroup" aria-label="Push direction"><label><input type="radio" name="push" value="north"><span>North</span></label><label><input type="radio" name="push" value="south"><span>South</span></label><label><input type="radio" name="push" value="west"><span>West</span></label><label><input type="radio" name="push" value="east"><span>East</span></label></div></div>
 <div class="get"><a class="btn main" id="open" href="finder.html">Use it at my coordinates</a><button class="btn" id="reset" type="button">Reset view</button></div>
 <h2 id="name"></h2>
 <div class="why" id="why"></div>
-<div id="meter"></div>
 <dl class="rows" id="facts"></dl>
 <p class="hint" id="tested"></p>
 <details class="more"><summary>Blocks by layer</summary><div id="layers"></div></details>

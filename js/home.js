@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const pad = s => { const w = s.host.clientWidth, side = Math.max(24, w / 2 - 680); s.o.pad = w > 900 ? [side + 460, 92, Math.min(side, 120), 84] : [16, 176, 16, 34]; };
   const stage = new self.Stage($("stage"), { pad: [470, 60, 40, 60], el: 0.44, room: 4.1, fixed: true, still: U.still, resize: pad, name: "A boat is pushed over one floor after another" });
   if (stage.dead) { $("live").hidden = true; return; }
-  let ran = 0, floats = 0, cur = null, counted = false, last = null;
+  let ran = 0, cur = null, last = null;
 
   function random(dir) {
     for (let i = 0; i < 400; i++) {
@@ -17,16 +17,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   function next(first) {
-    const known = ran % 3 !== 2, dir = first ? "east" : pick(DIRS.filter(d => d !== last)); last = dir; let plan, wall = null, face;
+    const known = ran % 3 !== 2, dir = first ? "east" : pick(DIRS.filter(d => d !== last)); last = dir; let plan;
     if (known) {
       const w = [rnd(300) - 150, 64, rnd(300) - 150], q = L.wallFace(w, P.OPP[dir]), kind = ["snow", "floor", "web"][(ran - Math.floor(ran / 3)) % 3];
-      plan = kind === "floor" ? L.labFloorFor(q.face, q.dir, q.lane, 64, q.dir) : L.shortFloorFor(q.face, q.dir, q.lane, 64, kind); const past = P.overlap(plan.end, q.dir, q.face);
-      if (P.isFloat(past)) { wall = w; face = q.face; } cur = { plan, wall, side: P.OPP[dir], past };
-    } else { const q = random(dir); plan = L.floorPlan({ dir: q.dir, col0: P.DIRS[q.dir].sg > 0 ? q.base : q.base - 1, lane: q.lane, y: 64, cols: q.cols }); cur = { plan, wall: null }; }
-    counted = false; trail(plan.run.trace); player.load(plan, { wall, face, drop: true, bare: true, glide: !first, flip: !first && Math.random() < 0.5 });
+      plan = kind === "floor" ? L.labFloorFor(q.face, q.dir, q.lane, 64, q.dir) : L.shortFloorFor(q.face, q.dir, q.lane, 64, kind);
+    } else { const q = random(dir); plan = L.floorPlan({ dir: q.dir, col0: P.DIRS[q.dir].sg > 0 ? q.base : q.base - 1, lane: q.lane, y: 64, cols: q.cols }); }
+    cur = plan; ran++; trail(plan.run.trace); player.load(plan, { drop: true, bare: true, glide: !first, flip: !first && Math.random() < 0.5 });
     $("axis").textContent = "Boat " + (plan.f.x ? "X" : "Z");
     $("code").replaceChildren(U.floor(plan.cols, plan.stop));
-    const h = wall ? { mode: "floor", aim: "wall", block: wall.join(","), side: cur.side } : { mode: "floor", aim: "exact", axis: plan.f.x ? "x" : "z", at: plan.end, lane: plan.f.lane, y: 64, floor: plan.code.replace(/ /g, "_"), dir: plan.f.dir };
+    const h = { mode: "floor", aim: "exact", axis: plan.f.x ? "x" : "z", at: plan.end, lane: plan.f.lane, y: 64, floor: plan.code.replace(/ /g, "_"), dir: plan.f.dir };
     $("open").href = "finder.html#" + new URLSearchParams(h);
     player.play(!U.still); if (U.still) player.seek(player.time.settle + 30);
   }
@@ -42,9 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const player = new self.Player(stage, {
     labels: false, sway: [0.52, 0.26, 0.32], pause: 0.35, lead: 8, still: U.still,
     onState(q) {
-      if (!cur) return; const s = String(q.end ? cur.plan.end : q.along); $("now").textContent = q.end ? s : q.along.toFixed(9);
-      if (q.end && !counted) { counted = true; ran++; if (cur.wall) floats++; }
-      $("tally").textContent = q.end ? (cur.wall ? `aligned, ${U.sci(cur.past)} past the line` : "stopped, no block line here") : q.phase.toLowerCase(); $("sum").textContent = `${ran} floor${ran === 1 ? "" : "s"} · ${floats} aligned`;
+      if (!cur) return; const s = String(cur.end); $("now").textContent = q.end ? s : q.along.toFixed(9);
+      $("tally").textContent = q.end ? `stopped after ${cur.run.trace.length - 1} ticks` : q.phase.toLowerCase(); $("sum").textContent = `floor ${ran}`;
       graph(q.t);
     },
     onEnd() { if (!U.still) player.leave(() => next()); }

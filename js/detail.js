@@ -21,7 +21,7 @@
       out.push(make("div", { class: "h" }, String(j)));
       for (let i = x0; i <= x1; i++) {
         const b = cells.get(i + "," + j), wall = x && x.wall && x.wall[0] === i && x.wall[2] === j && x.wall[1] === plan.f.y + h;
-        if (wall && !b) out.push(make("div", { class: "c goal", title: `Target block, ${i} ${plan.f.y + h} ${j}` }, "T"));
+        if (wall && !b) out.push(make("div", { class: "c goal", title: `Your block, ${i} ${plan.f.y + h} ${j}` }, "T"));
         else if (!b) out.push(make("div"));
         else if (b.tag === "hole") out.push(make("div", { class: "c hole", title: `Leave empty, ${join(b.pos)}` }, "·"));
         else out.push(make("div", { class: "c tx tx-" + b.id, title: `${L.NAMES[b.id] || b.id}, ${join(b.pos)}${b.props.facing ? ", facing " + b.props.facing : ""}` }, ABBR[b.id] || "?"));
@@ -47,11 +47,11 @@
     const btn = join(plan.blocks.find(b => b.tag === "button").pos), step = (t, ...more) => out.push(make("li", null, make("div", null, make("strong", null, t), ...more.filter(Boolean).map(m => typeof m === "string" ? make("p", { class: "muted" }, m) : m))));
     const read = U.command("/data get entity @e[type=#minecraft:boat,sort=nearest,limit=1] Pos"), paste = `Paste it with the lowest corner at ${join(plan.lo)}`, note = "Do not rotate or mirror it.";
     if (plan.kind === "floor") {
-      step(paste, note, x.wall ? "Leave the target block out for now." : null);
+      step(paste, note, x.wall ? "Leave your own block out for now." : null);
       step("Put the boat in front of the slime block", `${A} ${span(f.along(plan.start.uMin), f.along(plan.start.uMax))}, ${B} ${span(mid - plan.start.wMax, mid + plan.start.wMax)}, nobody in it.`, U.command(`/summon minecraft:oak_boat ${at(f.along(plan.start.u), f.y)}`));
       step(`Press the button at ${btn}`, `The boat slides for ${(plan.run.ticks / 20).toFixed(1)} s.`);
       step(`Check that ${A} is ${plan.end}`, read);
-      if (x.wall) step(`Place the target block at ${join(x.wall)}`, "If the game refuses, the boat reaches too far past the line.");
+      if (x.wall) step(`Place your block at ${join(x.wall)}`, "If the game refuses, the boat reaches too far past the line.");
       if (plan.stop) step(`You can take the ${plan.stop.kind === "web" ? "cobweb" : "powder snow"} away now`, "It slows the boat's own movement, not a push from a piston.");
     } else if (plan.kind === "machine") {
       step(paste, `${note} Place the two slime blocks at ${plan.last.map(q => join(q.pos)).join(" and ")} last, or the machine drives off.`);
@@ -66,7 +66,7 @@
       step("Break the rail", "The piston would drag it along.");
       step(plan.kind === "honey" ? `Flick the lever at ${btn}` : `Press the button at ${btn}`);
       step(`Check that ${A} is ${plan.end}`, read);
-      if (x.stopper) step("Push the second boat against it", x.stopper === "behind" ? "It comes from the side the aligned boat should stand on." : "It goes between this boat and the block line, pushed away from the line.", `It stops at ${A} ${partner(plan, x.stopper)} and is the aligned one.`);
+      if (x.stopper) step("Push the second boat against it", x.stopper === "behind" ? "It comes from the side it should stand on." : "It goes between this boat and the block line, pushed away from the line.", `It stops at ${A} ${partner(plan, x.stopper)}.`);
       else step("Keep the cart or break it", "The boat stays on the same coordinate either way.");
     }
     return make("ol", { class: "steps" }, out);

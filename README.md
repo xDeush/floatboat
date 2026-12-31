@@ -1,6 +1,6 @@
 # floatboat
 
-Finds slime and ice floors that stop a Minecraft boat exactly where you need it, float aligned against a block, with one piston push and no rails. For Java Edition 26.2.
+Finds slime and ice floors that stop a Minecraft boat at any exact position you ask for, with one piston push and no rails. Float aligning it against a block is one use of that. For Java Edition 26.2.
 
 **Open it: https://xdeush.github.io/floatboat/**
 
@@ -10,7 +10,7 @@ Based on [floatcart](https://github.com/obsidivision/Minecart) by 07km, which do
 
 ## What it does
 
-- **Finder.** Type a block or an exact position. It searches hundreds of millions of floors in your browser and gives you a 3D view, the steps, a block list and a schematic (`.litematic`, `.schem`, `.nbt` or commands).
+- **Finder.** Type an exact position or a block. It searches hundreds of millions of floors in your browser and gives you a 3D view, the steps, a block list and a schematic (`.litematic`, `.schem`, `.nbt` or commands).
 - **Tested builds.** Seven ready builds: floor with powder snow, floor with a cobweb, floor only, dried ghast, open trapdoor, honey block and a flying machine for lazy chunks.
 - **Checker.** Paste a boat's position to see which edges are aligned and where a second boat would stop against it.
 - **Rules.** What the game does to a pushed boat, with every rule marked as measured in game or read from the code.
@@ -32,7 +32,7 @@ The number format is the limit. Positions are stored in steps of 1.8e-12 near 10
 
 68 set-ups and 180 boats on a Java 26.2 Fabric server, with a Carpet bot pressing the real button. All 180 stopped at the calculated number, down to the last digit. The measurements are in [`js/results.js`](js/results.js), and the tests recalculate every one of them.
 
-Also done by the bot in game: placing the target block by hand next to an aligned boat (8 of 8) and picking the boat up with a rolling cart (12 of 12).
+Also done by the bot in game: placing the block by hand next to an aligned boat (8 of 8) and picking the boat up with a rolling cart (12 of 12).
 
 Not tested: Bedrock, other Java versions, mods that change boats, pistons or collisions, and loading the files inside Litematica and WorldEdit. A separate reader finds the same blocks in them.
 

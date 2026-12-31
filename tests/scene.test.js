@@ -127,3 +127,11 @@ test("every block has its model from the game and every face stays inside its ow
 test("the model file has every state the site can draw", () => {
   const out = require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "../tools/states.js")], { encoding: "utf8" }).trim().split("\n"); assert.ok(out.length > 80); for (const k of out) assert.ok(box.Models.states[k.trim()], k);
 });
+test("the boat stops with its edge on the line, and no block drops in", () => {
+  for (const side of DIRS) {
+    const b = builds(side), plan = b.snow, f = plan.f;
+    const s = stub(), p = new Player(s, {}); p.load(plan, {}); assert.ok(Math.abs(p.line - (plan.end + f.sg * 0.6875)) < 1e-12, side); assert.ok(p.held, side); assert.ok(!s.get("solid") && !s.get("goal"), side);
+    p.load(plan, { want: plan.end + 0.25 }); assert.ok(!p.held, `${side} misses the wanted position`); assert.ok(Math.abs(p.line - (plan.end + 0.25 + f.sg * 0.6875)) < 1e-12, side);
+    p.load(plan, { wall: W, face: b.face }); assert.ok(s.get("goal") && !s.get("solid"), `${side} shows the typed block as an outline`);
+  }
+});
