@@ -1,7 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
   const $ = id => document.getElementById(id), P = self.Physics, F = self.Floor, L = self.Plans, U = self.UI, D = self.Detail, make = U.make, HALF = 0.6875, KEEP = 60;
-  const S = { mode: "floor", aim: "wall", wall: [120, 64, 40], side: "west", axis: "x", value: 118.123456789, lane: 40, y: 64, push: "any", cols: 6, use: [0, 2, 3, 4, 5, 6] };
+  const S = { mode: "floor", aim: "exact", wall: [120, 64, 40], side: "west", axis: "x", value: 118.42209288896369, lane: 40, y: 64, push: "any", cols: 6, use: [0, 2, 3, 4, 5, 6] };
+  const EXAMPLE = { at: 118.42209288896369, code: ".S. S.I SLS SSS ISI", dir: "east", base: 115 };
   const HINT = { 5: "Under a second. Lands within about 1e−8 of an exact position.", 6: "Ten to twenty seconds. Usually within 1e−9.", 7: "About a minute. Usually within 1e−11.", 8: "Runs until you stop it. Gets down to the last digit the game stores." };
   let fixed = [], found = [], own = [], open = null, goal = null, ran = false, drawAt = 0, detail = null, stage = null, player = null, view = null;
 
@@ -24,7 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function ready(g) {
     const out = [], add = (id, plan, name, more) => out.push(Object.assign({ id, plan, name, end: plan.end, size: 0, dir: plan.f.dir }, more));
     if (S.mode === "floor") {
-      if (!g.wall) return out;
+      if (!g.wall) {
+        if (g.axis === "x" && g.mid === EXAMPLE.at && pushes(g).includes(EXAMPLE.dir)) { const cols = F.parse(EXAMPLE.code); add("example", L.floorPlan({ dir: EXAMPLE.dir, col0: EXAMPLE.base, lane: g.lane, y: g.y, cols }), null, { cols, code: EXAMPLE.code, note: "example" }); }
+        return out;
+      }
       for (const d of [g.toward, P.OPP[g.toward]]) if (pushes(g).includes(d)) { const p = L.labFloorFor(g.face, g.toward, g.lane, g.y, d); add("ready-" + d, p, null, { cols: p.cols, code: p.code, note: "tested in game" }); }
       const short = (k, n, name) => { if (S.use.includes(n) && pushes(g).includes(P.OPP[g.toward])) { const p = L.shortFloorFor(g.face, g.toward, g.lane, g.y, k); add(k, p, null, { cols: p.cols, code: p.code, note: "tested in game, " + name }); } };
       short("snow", 6, "smallest"); short("web", 5, "no buckets"); out.sort((p, q) => (q.id === "snow") - (p.id === "snow"));

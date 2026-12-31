@@ -15,20 +15,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/source-serif-4-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=f379844c">
-<script src="js/theme.js?v=f379844c"></script>
-<script src="js/ui.js?v=f379844c" defer></script>
-<script src="js/physics.js?v=f379844c" defer></script>
-<script src="js/floor.js?v=f379844c" defer></script>
-<script src="js/plans.js?v=f379844c" defer></script>
-<script src="js/schematic.js?v=f379844c" defer></script>
-<script src="js/engine.js?v=f379844c" defer></script>
-<script src="js/scene.js?v=f379844c" defer></script>
-<script src="js/models.js?v=f379844c" defer></script>
-<script src="js/shapes.js?v=f379844c" defer></script>
-<script src="js/player.js?v=f379844c" defer></script>
-<script src="js/detail.js?v=f379844c" defer></script>
-<script src="js/finder.js?v=f379844c" defer></script>
+<link rel="stylesheet" href="site.css?v=7c2b5646">
+<script src="js/theme.js?v=7c2b5646"></script>
+<script src="js/ui.js?v=7c2b5646" defer></script>
+<script src="js/physics.js?v=7c2b5646" defer></script>
+<script src="js/floor.js?v=7c2b5646" defer></script>
+<script src="js/plans.js?v=7c2b5646" defer></script>
+<script src="js/schematic.js?v=7c2b5646" defer></script>
+<script src="js/engine.js?v=7c2b5646" defer></script>
+<script src="js/scene.js?v=7c2b5646" defer></script>
+<script src="js/models.js?v=7c2b5646" defer></script>
+<script src="js/shapes.js?v=7c2b5646" defer></script>
+<script src="js/player.js?v=7c2b5646" defer></script>
+<script src="js/detail.js?v=7c2b5646" defer></script>
+<script src="js/finder.js?v=7c2b5646" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap bar">
@@ -41,12 +41,12 @@
 <div class="tool">
 <form class="panel settings" id="settings" novalidate><div class="body">
 <div class="f"><span class="lab">Push</span><div class="seg" role="radiogroup" aria-label="Push"><label><input type="radio" name="mode" value="floor" checked><span>Boat only</span></label><label><input type="radio" name="mode" value="cart"><span>Boat in a cart</span></label></div><p class="hint" id="cart-h" hidden></p></div>
-<div class="f"><span class="lab">Boat has to stop</span><div class="seg" role="radiogroup" aria-label="Target"><label><input type="radio" name="aim" value="wall" checked><span>Against a block</span></label><label><input type="radio" name="aim" value="exact"><span>At a position</span></label></div></div>
-<div class="f" id="aim-wall"><div class="f"><span class="lab">The block</span><div class="xyz"><label>X<input type="text" id="wx" inputmode="numeric" autocomplete="off"></label><label>Y<input type="text" id="wy" inputmode="numeric" autocomplete="off"></label><label>Z<input type="text" id="wz" inputmode="numeric" autocomplete="off"></label></div></div>
-<div class="f" style="margin-top:12px"><span class="lab">Boat stands on its side</span><div class="seg" role="radiogroup" aria-label="Side"><label><input type="radio" name="side" value="north" checked><span>North</span></label><label><input type="radio" name="side" value="south"><span>South</span></label><label><input type="radio" name="side" value="west"><span>West</span></label><label><input type="radio" name="side" value="east"><span>East</span></label></div></div></div>
-<div class="f" id="aim-exact" hidden><div class="f"><span class="lab">Axis</span><div class="seg" role="radiogroup" aria-label="Axis"><label><input type="radio" name="axis" value="x" checked><span>X, east and west</span></label><label><input type="radio" name="axis" value="z"><span>Z, north and south</span></label></div></div>
+<div class="f"><span class="lab">Boat has to stop</span><div class="seg" role="radiogroup" aria-label="Target"><label><input type="radio" name="aim" value="exact" checked><span>At a position</span></label><label><input type="radio" name="aim" value="wall"><span>Against a block</span></label></div></div>
+<div class="f" id="aim-exact"><div class="f"><span class="lab">Axis</span><div class="seg" role="radiogroup" aria-label="Axis"><label><input type="radio" name="axis" value="x" checked><span>X, east and west</span></label><label><input type="radio" name="axis" value="z"><span>Z, north and south</span></label></div></div>
 <div class="f" style="margin-top:12px"><label for="value" id="value-l">Boat X</label><input type="text" id="value" inputmode="decimal" autocomplete="off" aria-describedby="value-h"><p class="hint" id="value-h">Any number, with as many decimals as you like.</p></div>
 <div class="two" style="margin-top:12px"><label><span id="lane-l">Z of the middle row</span><input type="text" id="lane" inputmode="numeric" autocomplete="off"></label><label>Y the boat stands on<input type="text" id="fy" inputmode="numeric" autocomplete="off"></label></div></div>
+<div class="f" id="aim-wall" hidden><div class="f"><span class="lab">The block</span><div class="xyz"><label>X<input type="text" id="wx" inputmode="numeric" autocomplete="off"></label><label>Y<input type="text" id="wy" inputmode="numeric" autocomplete="off"></label><label>Z<input type="text" id="wz" inputmode="numeric" autocomplete="off"></label></div></div>
+<div class="f" style="margin-top:12px"><span class="lab">Boat stands on its side</span><div class="seg" role="radiogroup" aria-label="Side"><label><input type="radio" name="side" value="north" checked><span>North</span></label><label><input type="radio" name="side" value="south"><span>South</span></label><label><input type="radio" name="side" value="west"><span>West</span></label><label><input type="radio" name="side" value="east"><span>East</span></label></div></div></div>
 <p class="err" id="error" hidden>Fill the marked fields with numbers between −30,000,000 and 30,000,000.</p>
 <div id="floor-only" class="f" style="gap:16px"><div class="f"><span class="lab">Longest floor, in columns</span><div class="seg" role="radiogroup" aria-label="Longest floor"><label><input type="radio" name="cols" value="5" checked><span>5</span></label><label><input type="radio" name="cols" value="6"><span>6</span></label><label><input type="radio" name="cols" value="7"><span>7</span></label><label><input type="radio" name="cols" value="8"><span>8</span></label></div><p class="hint" id="cols-h"></p></div>
 <details class="more"><summary>Blocks and push direction</summary><div><div class="f"><label class="tick"><input type="checkbox" name="use" value="4" checked><span class="sw tx tx-slime_block"></span>Slime</label><label class="tick"><input type="checkbox" name="use" value="2" checked><span class="sw tx tx-packed_ice"></span>Packed ice</label><label class="tick"><input type="checkbox" name="use" value="3" checked><span class="sw tx tx-blue_ice"></span>Blue ice</label><label class="tick"><input type="checkbox" name="use" value="0" checked><span class="sw hole"></span>Empty cells</label><label class="tick"><input type="checkbox" name="use" value="5" checked><span class="sw tx tx-cobweb"></span>Cobweb</label><label class="tick"><input type="checkbox" name="use" value="6" checked><span class="sw tx tx-powder_snow"></span>Powder snow</label></div><div class="f"><span class="lab">Pushed to the</span><div class="seg" role="radiogroup" aria-label="Push direction"><label><input type="radio" name="push" value="any" checked><span>Either</span></label><label><input type="radio" name="push" value="east"><span>East</span></label><label><input type="radio" name="push" value="west"><span>West</span></label></div></div></div></details></div>
@@ -54,12 +54,12 @@
 <section class="console" aria-label="Results">
 <form class="panel checkbar" id="checkbar" novalidate><label class="code">Check a floor<input type="text" id="code" placeholder=".S. SIS SSS" autocomplete="off" spellcheck="false"></label><label>Pushed<select id="cdir"></select></label><label>First block<input type="text" id="first" inputmode="numeric" placeholder="fit" autocomplete="off"></label><button class="btn" type="submit">Run it</button><p class="err" id="cerr" hidden></p></form>
 <div class="panel progress" id="progress" hidden><div class="track" style="margin-top:9px"><i id="fill"></i><svg id="boat" viewBox="0 0 20 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 3h3v2h12V3h3v4h-1v2h-1v1h-1v1H4v-1H3V9H2V7H1z" fill="var(--hull)"/><path d="M4 5h12v2H4z" fill="var(--hull-in)"/></svg></div><p class="mono hint" id="ptext"></p><p id="best" aria-live="off"></p></div>
-<div class="panel" style="overflow:hidden"><table class="res" id="table" hidden><thead><tr><th class="opt">#</th><th>Build</th><th class="opt">Pushed</th><th>Boat stops at</th><th id="off">Past the line</th><th class="opt"></th><th class="opt num">Slides</th><th></th></tr></thead><tbody id="rows"></tbody></table><p class="empty" id="empty">Press Find floors to search.</p></div>
+<div class="panel" style="overflow:hidden"><table class="res" id="table" hidden><thead><tr><th class="opt">#</th><th>Build</th><th class="opt">Pushed</th><th>Boat stops at</th><th id="off">Off by</th><th class="opt"></th><th class="opt num">Slides</th><th></th></tr></thead><tbody id="rows"></tbody></table><p class="empty" id="empty">Press Find floors to search.</p></div>
 </section></div></div>
 <dl class="wrap notes">
-<div><dt>What aligned means</dt><dd>The boat's edge is over the block line by less than 0.0000001. It is not stuck in the block, but pistons moving the block still catch it. <a href="rules.html">All rules</a></dd></div>
 <div><dt>Reading a floor</dt><dd>Every column of three squares is one step away from the piston. Grey is any ordinary full block, light blue packed ice, dark blue blue ice, green slime. Outlined squares stay empty.</dd></div>
 <div><dt>Where you put the boat</dt><dd>Anywhere in front of the slime block, up to half a block away. The first push cancels the difference, so the floor alone decides where it stops.</dd></div>
+<div><dt>What aligned means</dt><dd>The boat's edge is over the block line by less than 0.0000001. It is not stuck in the block, but pistons moving the block still catch it. <a href="rules.html">All rules</a></dd></div>
 </dl>
 </main>
 <footer><div class="wrap">

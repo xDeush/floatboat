@@ -1,5 +1,5 @@
 "use strict";
-const test = require("node:test"), assert = require("node:assert/strict"), { P, F, L, DIRS } = require("./load.js");
+const test = require("node:test"), assert = require("node:assert/strict"), { read, P, F, L, DIRS } = require("./load.js");
 const FACES = [-1234567, -65003, -10007, -300, -17, 0, 1, 40, 120, 5000, 64999, 2097000], BUILDS = {
   floor: (q, y) => L.labFloorFor(q.face, q.dir, q.lane, y, q.dir), back: (q, y) => L.labFloorFor(q.face, q.dir, q.lane, y, P.OPP[q.dir]),
   snow: (q, y) => L.shortFloorFor(q.face, q.dir, q.lane, y, "snow"), web: (q, y) => L.shortFloorFor(q.face, q.dir, q.lane, y, "web"),
@@ -26,4 +26,8 @@ test("a floor code survives writing and reading", () => { for (const c of ["S.I 
 test("the 1e-7 limits", () => { assert.ok(!P.isFloat(0)); assert.ok(P.isFloat(9.9e-8)); assert.ok(!P.isFloat(1e-7)); assert.ok(!P.isFloat(-1e-9)); });
 test("positions are read the way the game prints them", () => {
   assert.deepEqual(P.parsePos("Oak Boat has the following entity data: [-1234.509568312327d, 72.0d, 5678.68750001908d]"), [-1234.509568312327, 72, 5678.68750001908]); assert.equal(P.parsePos("boat"), null);
+});
+test("the example the finder opens with stops exactly where it says", () => {
+  const src = read("js/finder.js"), m = src.match(/EXAMPLE = \{ at: ([\d.]+), code: "([^"]+)", dir: "(\w+)", base: (\d+) \}/), value = src.match(/value: ([\d.]+), lane: (-?\d+), y: (\d+)/); assert.ok(m && value); assert.equal(value[1], m[1]);
+  for (const lane of [Number(value[2]), -7, 100000]) assert.equal(L.floorPlan({ dir: m[3], col0: Number(m[4]), lane, y: 64, cols: F.parse(m[2]) }).end, Number(m[1]), `lane ${lane}`);
 });
